@@ -1,6 +1,6 @@
 # منتجات من غير مواصفات
 
-العدد: 96. لو عندك الـ PDF الرسمي حطه في `apps/backend/data/datasheets/` باسم الموديل، أو اكتب الموديل الصح من العلبة.
+العدد: 95. لو عندك الـ PDF الرسمي حطه في `apps/backend/data/datasheets/` باسم الموديل، أو اكتب الموديل الصح من العلبة.
 
 | القسم | الموديل | المنتج | رابط PDF رسمي (نزّله من المتصفح) |
 |---|---|---|---|
@@ -38,7 +38,6 @@
 | bullet-cameras | DS-2CD2T87G2H-LISU/SL | Hikvision DS-2CD2T87G2H-LISU/SL Bullet Network Camera | لا يوجد / الموديل غير معروف |
 | bullet-cameras | — | Hikvision 8MP Smart Hybrid Light with ColorVu Motorized Varifocal Bullet Camera | لا يوجد / الموديل غير معروف |
 | bullet-cameras | DS-2CD2686G2HT-IZS2U/SL | Hikvision DS-2CD2686G2HT-IZS2U/SL Bullet Network Camera | لا يوجد / الموديل غير معروف |
-| bullet-cameras | DS-2CD2067G2-LU | Hikvision DS-2CD2067G2-LU 6 MP Mini Bullet Network Camera | لا يوجد / الموديل غير معروف |
 | bullet-cameras | VIGI S345ZL | TP-Link VIGI VIGI S345ZL 4 MP Motorized Varifocal Bullet Network Camera | لا يوجد / الموديل غير معروف |
 | cube-cameras | DS-2CD2426G2-I | Hikvision DS-2CD2426G2-I(2.8mm)(C) 2 MP AcuSense Fixed Cube Network Camera | لا يوجد / الموديل غير معروف |
 | cube-cameras | DS-2CD2443G2-I | Hikvision DS-2CD2443G2-I(2mm) 4 MP AcuSense Built-in Mic Fixed Cube Network Camera | لا يوجد / الموديل غير معروف |

@@ -1,52 +1,87 @@
 {
   "handle": "ds-2cd2067g2-lu",
-  "title_ar": "كاميرا مراقبة ميني بولت 6 ميجا Hikvision DS-2CD2067G2-LU",
-  "title_en": "Hikvision DS-2CD2067G2-LU 6 MP Mini Bullet Network Camera",
-  "subtitle_ar": "كاميرا مراقبة شبكية 6 ميجا للتركيب الخارجي، المواصفات التفصيلية عند الطلب",
-  "subtitle_en": "6 MP outdoor network camera; detailed specs on request",
-  "description_ar": "كاميرا Hikvision DS-2CD2067G2-LU هي كاميرا مراقبة ميني بولت شبكية (IP) بدقة 6 ميجابكسل حسب اسم المنتج، مخصصة للتركيب الخارجي حول البيوت والفلل والمحلات والمكاتب ومواقف السيارات في الكويت.\n\nتتصل بالشبكة بكيبل واحد، ويمكن ربطها بجهاز تسجيل NVR مع قرص صلب ومشاهدتها من الجوال عبر تطبيق Hik-Connect.\n\nلم نتمكن بعد من التحقق من المواصفات التفصيلية لهذا الموديل من نشرة الشركة المصنعة الرسمية، لذلك لا نعرض أرقاماً مثل مدى الرؤية الليلية أو زاوية الرؤية أو استهلاك الطاقة حتى تتأكد. للحصول على المواصفات الدقيقة تواصل معنا وسنرسل لك النشرة الرسمية للموديل قبل الشراء، مع اقتراح جهاز التسجيل والسويتش المناسبين لعدد الكاميرات لديك ومساحة التخزين المطلوبة لمدة الحفظ التي تريدها. ويمكننا أيضاً مساعدتك في اختيار مكان التركيب المناسب لتغطية المدخل أو الحوش أو موقف السيارات.",
-  "description_en": "The Hikvision DS-2CD2067G2-LU is a 6 MP mini bullet network (IP) camera, going by the product name, for outdoor use around homes, villas, shops, offices and car parks.\n\nIt connects with one network cable and works with an NVR and hard drive, with live view on your phone through the Hik-Connect app.\n\nWe have not yet verified this model's detailed specifications against an official manufacturer datasheet, so we do not list figures such as night range, field of view or power draw. Contact us for the official datasheet before you buy, and we will suggest the right recorder, PoE switch and storage for your setup.",
+  "title_ar": "كاميرا مراقبة ميني بولت 6 ميجا ColorVu ملونة ليلاً Hikvision DS-2CD2067G2-LU",
+  "title_en": "Hikvision DS-2CD2067G2-LU 6 MP ColorVu Fixed Mini Bullet Network Camera",
+  "subtitle_ar": "صورة ملونة 24 ساعة، عدسة 2.8 مم F1.0، إضاءة بيضاء حتى 40 م، مايك مدمج، IP67",
+  "subtitle_en": "24/7 colour, 2.8 mm F1.0 lens, white light up to 40 m, built-in mic, IP67",
+  "description_ar": "كاميرا Hikvision DS-2CD2067G2-LU (C) هي كاميرا مراقبة ميني بولت شبكية IP بدقة 6 ميجابكسل (3200 × 1800) بتقنية ColorVu، تعطيك صورة ملونة ليلاً ونهاراً، مناسبة للبيوت والفلل والمحلات والمكاتب ومواقف السيارات في الكويت.\n\nعدسة F1.0 مع حساس 1/1.8 بوصة تجمع ضوءاً أكثر، فتبقى الصورة ملونة في الإضاءة الضعيفة جداً، ومع الإضاءة البيضاء المدمجة حتى 40 متر تظل ملونة في الظلام التام. عدسة 2.8 مم تعطي زاوية أفقية 109° لتغطية الحوش أو المدخل، وتقنية WDR 130 dB توضح الصورة مقابل الضوء القوي.\n\nتميز الإنسان والسيارة بالذكاء الاصطناعي لتقليل الإنذارات الكاذبة، وفيها مايك مدمج لتسجيل الصوت. مقاومة للماء والغبار IP67 وتعمل من -30 إلى 60 درجة.\n\nتعمل بكيبل شبكة PoE واحد (أو 12 فولت)، وتحتاج جهاز تسجيل NVR مع قرص صلب أو كرت microSD حتى 512 جيجا، ومشاهدة من الجوال عبر تطبيق Hik-Connect.",
+  "description_en": "The Hikvision DS-2CD2067G2-LU (C) is a 6 MP (3200 × 1800) ColorVu fixed mini bullet IP camera that shows colour images day and night, for homes, villas, shops, offices and car parks in Kuwait.\n\nAn F1.0 lens and a 1/1.8\" sensor gather more light, so the picture stays in colour in very low light, and the built-in white light (up to 40 m) keeps it in colour in total darkness. The 2.8 mm lens gives a 109° horizontal view, and 130 dB WDR handles strong backlight.\n\nDeep-learning human and vehicle classification cuts false alarms, and a built-in microphone records audio. It is IP67 rated and works from -30 °C to 60 °C.\n\nIt runs on one PoE network cable (802.3af) or 12 VDC, records to an NVR with a hard drive or to a microSD card up to 512 GB, and can be viewed on your phone with Hik-Connect.",
   "highlights_ar": [
-    "كاميرا مراقبة شبكية IP بدقة 6 ميجا",
-    "شكل ميني بولت للتركيب الخارجي",
-    "تعمل مع جهاز تسجيل NVR",
-    "مشاهدة من الجوال عبر التطبيق"
+    "دقة 6 ميجا (3200 × 1800) بتقنية ColorVu",
+    "عدسة 2.8 مم F1.0 بزاوية أفقية 109°",
+    "إضاءة بيضاء ذكية حتى 40 متر",
+    "تمييز الإنسان والسيارة + مايك مدمج",
+    "WDR 130 dB ومقاومة IP67",
+    "PoE أو 12 فولت وكرت microSD حتى 512 جيجا"
   ],
   "highlights_en": [
-    "6 MP IP network camera",
-    "Mini bullet form for outdoor installation",
-    "Works with an NVR",
-    "Mobile viewing via app"
+    "6 MP (3200 × 1800) ColorVu",
+    "2.8 mm F1.0 lens, 109° horizontal view",
+    "Smart white light up to 40 m",
+    "Human/vehicle classification and built-in mic",
+    "130 dB WDR, IP67",
+    "PoE or 12 VDC, microSD up to 512 GB"
   ],
-  "specs": {},
+  "specs": {
+    "resolution_mp": 6,
+    "form_factor": "bullet",
+    "lens_type": "fixed",
+    "focal_length": "2.8 mm",
+    "field_of_view": "109°",
+    "wdr_db": 130,
+    "night_technologies": [
+      "colorvu"
+    ],
+    "night_range_m": 40,
+    "ai_features": [
+      "human_vehicle",
+      "perimeter",
+      "face"
+    ],
+    "audio": "mic",
+    "power": [
+      "poe",
+      "12v_dc"
+    ],
+    "video_compression": "H.265+/H.265/H.264+/H.264",
+    "onboard_storage": "microSD up to 512 GB",
+    "protection": "IP67",
+    "operating_temperature": "-30 °C to 60 °C"
+  },
   "faq": [
     {
-      "question_ar": "هل تعمل مع جهاز تسجيل NVR؟",
-      "answer_ar": "نعم، هي كاميرا شبكية IP تُربط بجهاز NVR مع قرص صلب. تواصل معنا لنقترح الجهاز المناسب لعدد الكاميرات.",
-      "question_en": "Does it work with an NVR?",
-      "answer_en": "Yes, it is an IP camera for use with an NVR and hard drive. Contact us and we will suggest a suitable recorder."
+      "question_ar": "هل الصورة ملونة في الليل؟",
+      "answer_ar": "نعم، بتقنية ColorVu وعدسة F1.0 مع إضاءة بيضاء مدمجة حتى 40 متر تبقى الصورة ملونة في الظلام.",
+      "question_en": "Is the image in colour at night?",
+      "answer_en": "Yes. ColorVu with an F1.0 lens and built-in white light up to 40 m keeps the image in colour in the dark."
     },
     {
-      "question_ar": "أين أجد المواصفات الكاملة؟",
-      "answer_ar": "لم نتحقق بعد من المواصفات من النشرة الرسمية، تواصل معنا وسنرسلها لك قبل الشراء.",
-      "question_en": "Where can I get the full specifications?",
-      "answer_en": "We have not yet verified them against the official datasheet; contact us and we will send it before you buy."
+      "question_ar": "هل تعمل بدون جهاز NVR؟",
+      "answer_ar": "نعم، يمكن التسجيل على كرت microSD حتى 512 جيجا داخل الكاميرا، لكن جهاز NVR مع قرص صلب أفضل للتخزين الطويل.",
+      "question_en": "Does it work without an NVR?",
+      "answer_en": "Yes, it can record to a microSD card up to 512 GB, though an NVR with a hard drive is better for longer storage."
     },
     {
-      "question_ar": "هل يمكن مشاهدتها من الجوال؟",
-      "answer_ar": "نعم، عبر تطبيق Hik-Connect عند ربطها بالإنترنت.",
-      "question_en": "Can I view it on my phone?",
-      "answer_en": "Yes, through the Hik-Connect app when it is online."
+      "question_ar": "هل فيها صوت؟",
+      "answer_ar": "فيها مايك مدمج لتسجيل الصوت، لكن بدون سماعة للتحدث.",
+      "question_en": "Does it record audio?",
+      "answer_en": "Yes, it has a built-in microphone; there is no speaker for two-way talk."
+    },
+    {
+      "question_ar": "هل تعمل بكيبل PoE؟",
+      "answer_ar": "نعم، تدعم PoE 802.3af بكيبل شبكة واحد، أو 12 فولت DC.",
+      "question_en": "Does it support PoE?",
+      "answer_en": "Yes, 802.3af PoE over one network cable, or 12 VDC."
     }
   ],
-  "seo_title_ar": "كاميرا مراقبة 6 ميجا DS-2CD2067G2-LU",
-  "seo_title_en": "Hikvision DS-2CD2067G2-LU 6MP Bullet Camera",
-  "seo_description_ar": "كاميرا مراقبة شبكية Hikvision DS-2CD2067G2-LU بدقة 6 ميجا للتركيب الخارجي، تعمل مع جهاز NVR ومشاهدة من الجوال. تواصل معنا للمواصفات الرسمية.",
-  "seo_description_en": "Hikvision DS-2CD2067G2-LU 6MP outdoor IP bullet camera for homes, villas and shops in Kuwait. Works with an NVR and mobile app. Ask us for the official dat",
+  "seo_title_ar": "كاميرا ColorVu ملونة ليلاً 6 ميجا DS-2CD2067G2-LU",
+  "seo_title_en": "Hikvision DS-2CD2067G2-LU 6MP ColorVu Bullet Camera",
+  "seo_description_ar": "كاميرا مراقبة Hikvision DS-2CD2067G2-LU بدقة 6 ميجا وصورة ملونة ليلاً ColorVu، عدسة 2.8 مم F1.0، إضاءة 40 م، مايك مدمج وIP67 للبيوت والمحلات في الكويت.",
+  "seo_description_en": "Hikvision DS-2CD2067G2-LU 6MP ColorVu bullet camera: colour at night, 2.8 mm F1.0 lens, 40 m white light, built-in mic, IP67, PoE. For Kuwait homes.",
   "mpn": "DS-2CD2067G2-LU",
-  "source_url": "https://www.hikvision.com/en/products/IP-Products/Network-Cameras/Pro-Series-EasyIP-/ds-2cd2067g2-l-u-/",
+  "source_url": "https://assets.hikvision.com/prd/normal/all/doc/sm000058415/DS-2CD2067G2-LU-C_Datasheet_20260105.pdf",
   "sources": [
-    "https://www.hikvision.com/en/products/IP-Products/Network-Cameras/Pro-Series-EasyIP-/ds-2cd2067g2-l-u-/"
+    "https://assets.hikvision.com/prd/normal/all/doc/sm000058415/DS-2CD2067G2-LU-C_Datasheet_20260105.pdf"
   ],
-  "notes": "No readable official datasheet for DS-2CD2067G2-L(U): the official product page (which marks the model discontinued) rendered empty to WebFetch and no PDF URL was found on assets.hikvision.com. The DS-2CD2067G2H-LIU/SL sheet is a different camera, so it was not used. Specs left empty."
+  "notes": "Specs from the official Hikvision datasheet DS-2CD2067G2-LU (C), dated 2026-01-05 (assets.hikvision.com). Store SKU is the 2.8 mm variant (DS-2CD2067G2-LU(2.8mm)(C)), so focal length/FOV are for 2.8 mm (4 and 6 mm variants also exist). 'face' AI feature from the datasheet's 'Face Capture: Yes'. No IK rating in the datasheet, so vandal_proof omitted. Earlier note said the product page marks the model discontinued; check availability."
 }
