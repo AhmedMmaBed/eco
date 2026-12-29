@@ -7,6 +7,7 @@ import { getActiveOffers, offerEndsByProduct } from "@lib/data/offers"
 import { getRegion } from "@lib/data/regions"
 import { getT } from "@i18n/server"
 import Brands from "@modules/home/components/brands"
+import CategoryRails from "@modules/home/components/category-rails"
 import CategoryTiles from "@modules/home/components/category-tiles"
 import ForYou from "@modules/home/components/for-you"
 import Hero from "@theme/components/hero"
@@ -67,9 +68,11 @@ export default async function Home(props: {
           region={region}
           layout="grid"
           collectionId={bestSellers.id}
+          minProducts={4}
           offerEnds={offerEnds}
         />
       )}
+      <CategoryRails categories={categories} region={region} offerEnds={offerEnds} />
       <InstallCta whatsapp={content.settings.whatsapp} />
       <Brands />
     </div>

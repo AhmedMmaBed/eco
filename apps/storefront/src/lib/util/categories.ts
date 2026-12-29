@@ -33,6 +33,21 @@ export function nonEmptyCategories(
   return categories.filter((c) => hasProducts(c))
 }
 
+/** A category's id and every id below it, from the flat list of all categories. */
+export function categoryBranchIds(
+  id: string,
+  all: HttpTypes.StoreProductCategory[],
+  depth = 0
+): string[] {
+  if (depth > 6) return [id]
+  return [
+    id,
+    ...all
+      .filter((c) => c.parent_category_id === id)
+      .flatMap((c) => categoryBranchIds(c.id, all, depth + 1)),
+  ]
+}
+
 /** A category's id and the ids of every loaded sub-category below it. */
 export function categoryTreeIds(
   category: HttpTypes.StoreProductCategory

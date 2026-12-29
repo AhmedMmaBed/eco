@@ -5,8 +5,8 @@ import { PRODUCT_CARD_FIELDS } from "@lib/theme/fields"
 import ProductCard from "@theme/components/product-card"
 
 // A row of products, either as a horizontal rail (scrolls on phones) or as a
-// grid. Products come from a collection or from an explicit id list (offers,
-// personal picks).
+// grid. Products come from a collection, from an explicit id list (offers,
+// personal picks), or already loaded.
 export default async function ProductSection({
   title,
   href,
@@ -15,6 +15,8 @@ export default async function ProductSection({
   eyebrow,
   collectionId,
   productIds,
+  products: loaded,
+  minProducts = 1,
   offerEnds = {},
   extra,
   limit = 8,
@@ -27,33 +29,38 @@ export default async function ProductSection({
   eyebrow?: string
   collectionId?: string
   productIds?: string[]
+  products?: HttpTypes.StoreProduct[]
+  /** Hide the section when it has fewer products than this. */
+  minProducts?: number
   offerEnds?: Record<string, string>
   extra?: React.ReactNode
   limit?: number
   /** False inside a page that already has its own container (account). */
   contained?: boolean
 }) {
-  if (!collectionId && !productIds?.length) {
+  if (!loaded && !collectionId && !productIds?.length) {
     return null
   }
 
-  const {
-    response: { products },
-  } = await listProducts({
-    regionId: region.id,
-    queryParams: {
-      ...(collectionId ? { collection_id: collectionId } : { id: productIds }),
-      limit,
-      fields: PRODUCT_CARD_FIELDS,
-    },
-  })
+  const products =
+    loaded ??
+    (
+      await listProducts({
+        regionId: region.id,
+        queryParams: {
+          ...(collectionId ? { collection_id: collectionId } : { id: productIds }),
+          limit,
+          fields: PRODUCT_CARD_FIELDS,
+        },
+      })
+    ).response.products
 
   // An id list keeps its own order (most relevant first).
   if (productIds?.length && !collectionId) {
     products.sort((a, b) => productIds.indexOf(a.id) - productIds.indexOf(b.id))
   }
 
-  if (!products.length) {
+  if (products.length < minProducts) {
     return null
   }
 

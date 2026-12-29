@@ -209,6 +209,9 @@ Storefront checks, from `apps/storefront`: `npx tsc --noEmit`, `pnpm lint`, `pnp
   `--runInBand`, which ignores that limit.
 - **The manual payment provider takes no money.** The store API refuses it in production (`manual-guard.ts`) unless
   `ALLOW_MANUAL_PAYMENT=true`. Hiding a provider in the storefront is never enough.
+- **Checking the live site with the container's Chromium:** the sandbox proxy rewrites `(main)` in chunk URLs to
+  `%28main%29`, which Next.js answers with 404, so the page shows a false "Application error". Check the UI on a local
+  `next start` pointed at the live API instead. `curl` alone proves only that the server answers.
 - **Never request `*products` on categories.** Next.js can't cache an answer over 2 MB. See `LIST_FIELDS` in the
   storefront's `lib/data/categories.ts`.
 - **Integration test imports:** core flows come from `@medusajs/medusa/core-flows`, not `@medusajs/core-flows`.
