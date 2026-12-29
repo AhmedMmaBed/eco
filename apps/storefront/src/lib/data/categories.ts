@@ -2,6 +2,12 @@ import { sdk } from "@lib/config"
 import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
 
+// Navigation only needs to know which products a category holds. The store API
+// drops "products.id", but "+products.title" returns the title and the id.
+// Whole products ("*products") made this answer 2.7 MB, over the 2 MB Next.js
+// can cache, so every page view fetched it again.
+const LIST_FIELDS = "+products.title"
+
 export const listCategories = async (query?: Record<string, unknown>) => {
   const next = {
     ...(await getCacheOptions("categories")),
@@ -17,8 +23,7 @@ export const listCategories = async (query?: Record<string, unknown>) => {
       "/store/product-categories",
       {
         query: {
-          fields:
-            "*category_children, *products, *parent_category, *parent_category.parent_category",
+          fields: LIST_FIELDS,
           limit,
           ...query,
         },
@@ -45,7 +50,7 @@ export const getCategoryByHandle = async (categoryHandle: string[]) => {
       {
         query: {
           fields:
-            "*category_children, *category_children.category_children, *category_children.products, *products",
+            "*category_children, *category_children.category_children",
           handle,
         },
         next,

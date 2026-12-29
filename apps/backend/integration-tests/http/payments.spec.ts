@@ -101,7 +101,7 @@ medusaIntegrationTestRunner({
 
       const { data: region } = await api.post(
         "/admin/regions",
-        { name: "Kuwait", currency_code: "kwd", countries: ["kw"], payment_providers: ["pp_klickpay_knet"] },
+        { name: "Kuwait", currency_code: "kwd", countries: ["kw"], payment_providers: ["pp_klickpay_knet", "pp_system_default"] },
         adminHeaders
       )
       const { data: loc } = await api.post("/admin/stock-locations", { name: "Hawally" }, adminHeaders)
@@ -218,6 +218,38 @@ medusaIntegrationTestRunner({
       gateway.paidAmount = "1.000"
       const res = await api.post(`/store/carts/${cartId}/complete`, {}, storeHeaders).catch((e) => e.response)
       expect(res.data.type).not.toBe("order")
+    })
+
+    it("refuses the manual provider unless it is allowed", async () => {
+      const { data: pc } = await api.post("/store/payment-collections", { cart_id: cartId }, storeHeaders)
+      const startManual = () =>
+        api
+          .post(
+            `/store/payment-collections/${pc.payment_collection.id}/payment-sessions`,
+            { provider_id: "pp_system_default" },
+            storeHeaders
+          )
+          .catch((e) => e.response)
+      const complete = () => api.post(`/store/carts/${cartId}/complete`, {}, storeHeaders).catch((e) => e.response)
+
+      const before = process.env.ALLOW_MANUAL_PAYMENT
+      try {
+        process.env.ALLOW_MANUAL_PAYMENT = "true"
+        expect((await startManual()).status).toBe(200)
+
+        // A session opened earlier must not complete once it is refused.
+        process.env.ALLOW_MANUAL_PAYMENT = "false"
+        const completed = await complete()
+        expect(completed.status).toBe(400)
+        expect(completed.data.message).toBe("This payment method is not available")
+        expect((await startManual()).status).toBe(400)
+
+        process.env.ALLOW_MANUAL_PAYMENT = "true"
+        expect((await complete()).data.type).toBe("order")
+      } finally {
+        if (before === undefined) delete process.env.ALLOW_MANUAL_PAYMENT
+        else process.env.ALLOW_MANUAL_PAYMENT = before
+      }
     })
 
     it("ignores webhooks without a valid KlickPay signature", async () => {

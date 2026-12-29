@@ -34,6 +34,8 @@
    ```
 3. ادّي البوابة رابط الـ Webhook: `https://<api-domain>/hooks/payment/<provider>`
 
+**الدفع اليدوي (`pp_system_default`)** بيسجّل الطلب من غير تحصيل فلوس، فالسيرفر بيرفضه في الإنتاج، مش بس مخفي في الواجهة. للتجربة بس: `ALLOW_MANUAL_PAYMENT=true` في الباك إند والواجهة مع بعض.
+
 | البوابة | provider id في المتجر | رابط الـ Webhook |
 |---|---|---|
 | KlickPay كي نت | `pp_klickpay_knet` | `/hooks/payment/klickpay_knet` (رابط واحد لكل طرق KlickPay) |

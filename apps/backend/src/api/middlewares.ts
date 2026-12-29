@@ -33,6 +33,7 @@ import { SaveIntegration } from "./admin/integrations/validators"
 import { SyncQuickbooks, UpdateQuickbooksSettings } from "./admin/quickbooks/validators"
 import { guardBnplComplete, guardBnplSession } from "./store/carts/bnpl-guard"
 import { guardLineItems } from "./store/carts/guards"
+import { guardManualComplete, guardManualSession } from "./store/carts/manual-guard"
 import { guardOtpComplete, guardOtpSession } from "./store/carts/otp-guard"
 import { SendInboxMessage, SendOtp, SendProducts, TestWhatsapp, VerifyOtp } from "./store/whatsapp/validators"
 import { AddConfiguredItem, CreateInstallRequest, CreateQuoteRequest } from "./store/catalog/validators"
@@ -200,12 +201,12 @@ export default defineMiddlewares({
     {
       method: ["POST"],
       matcher: "/store/payment-collections/:id/payment-sessions",
-      middlewares: [guardOtpSession, guardBnplSession],
+      middlewares: [guardManualSession, guardOtpSession, guardBnplSession],
     },
     {
       method: ["POST"],
       matcher: "/store/carts/:id/complete",
-      middlewares: [guardOtpComplete, guardBnplComplete],
+      middlewares: [guardManualComplete, guardOtpComplete, guardBnplComplete],
     },
     {
       method: ["POST"],

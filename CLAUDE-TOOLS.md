@@ -204,8 +204,13 @@ Storefront checks, from `apps/storefront`: `npx tsc --noEmit`, `pnpm lint`, `pnp
   public fields. Run `pnpm test:unit` too, not only the suite you touched.
 - **Nested relation filters in `query.graph`** (e.g. on `shipping_address.phone`) are not reliable. Match through a
   joined query or by ids, and test with real records.
-- **The HTTP suites run in one process (`--runInBand`)** and outgrew the default Node heap at 10 suites. The script
-  sets `--max-old-space-size=4096`; raise it again if a new suite brings back "heap out of memory".
+- **The HTTP suites leak memory between files.** In one process (`--runInBand`) they ran out of a 4 GB heap at 19
+  suites. The script now uses one worker that restarts when it is over `--workerIdleMemoryLimit`. Don't go back to
+  `--runInBand`, which ignores that limit.
+- **The manual payment provider takes no money.** The store API refuses it in production (`manual-guard.ts`) unless
+  `ALLOW_MANUAL_PAYMENT=true`. Hiding a provider in the storefront is never enough.
+- **Never request `*products` on categories.** Next.js can't cache an answer over 2 MB. See `LIST_FIELDS` in the
+  storefront's `lib/data/categories.ts`.
 - **Integration test imports:** core flows come from `@medusajs/medusa/core-flows`, not `@medusajs/core-flows`.
 - **QuickBooks:**
   - Request ids must stay within 50 characters (hashed).
