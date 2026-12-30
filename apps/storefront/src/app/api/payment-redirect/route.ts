@@ -3,16 +3,17 @@ import { localeFromCookie } from "@i18n/server"
 import { sdk } from "@lib/config"
 import { placeOrder } from "@lib/data/cart"
 import { getAuthHeaders, getCartId, setCartId } from "@lib/data/cookies"
+import { redirectTo } from "@lib/util/redirect-to"
 import { HttpTypes } from "@medusajs/types"
 import { unstable_rethrow } from "next/navigation"
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 
 // Where KNET/cards/wallets (KlickPay), Taly and Deema send the customer
 // back. Their `result` parameter is only a hint (Taly returns here even on
 // cancel): completing the cart makes the backend ask the gateway for the
 // real status, and only a confirmed payment becomes an order.
 export async function GET(req: NextRequest) {
-  const { origin, searchParams } = req.nextUrl
+  const { searchParams } = req.nextUrl
 
   const cartId = searchParams.get("cart_id") ?? ""
   const countryCode = (searchParams.get("country_code") ?? "").toLowerCase()
@@ -23,15 +24,13 @@ export async function GET(req: NextRequest) {
     ? localePath(countryCode, localeFromCookie(req.cookies.get(LOCALE_COOKIE)?.value))
     : ""
   const backToPayment = () =>
-    NextResponse.redirect(
-      `${origin}${prefix}/checkout?step=payment&error=payment_failed`
-    )
+    redirectTo(`${prefix}/checkout?step=payment&error=payment_failed`)
 
   if (
     !/^cart_[A-Za-z0-9]+$/.test(cartId) ||
     !/^payses_[A-Za-z0-9]+$/.test(sessionId)
   ) {
-    return NextResponse.redirect(`${origin}${prefix}/cart`)
+    return redirectTo(`${prefix}/cart`)
   }
 
   // Only adopt the cart when the gateway's session belongs to it, so a
@@ -49,14 +48,14 @@ export async function GET(req: NextRequest) {
     (s) => s.id === sessionId
   )
   if (!owns) {
-    return NextResponse.redirect(`${origin}${prefix}/cart`)
+    return redirectTo(`${prefix}/cart`)
   }
 
   // The customer may come back in a browser that lost the cart cookie. A
   // cart the browser already has is never replaced by one from a link.
   const current = await getCartId()
   if (current && current !== cartId) {
-    return NextResponse.redirect(`${origin}${prefix}/cart`)
+    return redirectTo(`${prefix}/cart`)
   }
   if (!current) {
     await setCartId(cartId)
@@ -76,4 +75,10 @@ export async function GET(req: NextRequest) {
 
   // The gateway has not confirmed the payment (cancelled, declined, pending).
   return backToPayment()
+}
+
+// KlickPay sends the customer back with a cross-site form POST. Cookies (the
+// cart, the login) are withheld on those, so continue with a GET that has them.
+export function POST(req: NextRequest) {
+  return redirectTo(`${req.nextUrl.pathname}${req.nextUrl.search}`)
 }

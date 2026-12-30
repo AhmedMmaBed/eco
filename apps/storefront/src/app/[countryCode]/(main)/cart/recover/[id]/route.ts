@@ -2,8 +2,9 @@ import { localePath, LOCALE_COOKIE } from "@i18n/config"
 import { localeFromCookie } from "@i18n/server"
 import { sdk } from "@lib/config"
 import { setCartId } from "@lib/data/cookies"
+import { redirectTo } from "@lib/util/redirect-to"
 import { HttpTypes } from "@medusajs/types"
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 
 // Link in the WhatsApp abandoned-cart reminder: reopens that cart on this
 // device and lands on the cart page. A finished or unknown cart goes home.
@@ -12,12 +13,11 @@ export async function GET(
   { params }: { params: Promise<{ countryCode: string; id: string }> }
 ) {
   const { countryCode, id } = await params
-  const { origin } = req.nextUrl
   const prefix = /^[a-z]{2}$/.test(countryCode)
     ? localePath(countryCode, localeFromCookie(req.cookies.get(LOCALE_COOKIE)?.value))
     : ""
   if (!/^cart_[A-Za-z0-9]+$/.test(id)) {
-    return NextResponse.redirect(`${origin}${prefix}`)
+    return redirectTo(prefix)
   }
   const cart = await sdk.client
     .fetch<{ cart: HttpTypes.StoreCart }>(`/store/carts/${id}`, {
@@ -28,8 +28,8 @@ export async function GET(
     .then((r) => r.cart)
     .catch(() => null)
   if (!cart || cart.completed_at) {
-    return NextResponse.redirect(`${origin}${prefix}`)
+    return redirectTo(prefix)
   }
   await setCartId(cart.id)
-  return NextResponse.redirect(`${origin}${prefix}/cart`)
+  return redirectTo(`${prefix}/cart`)
 }

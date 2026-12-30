@@ -3,12 +3,13 @@ import { localeFromCookie } from "@i18n/server"
 import { sdk } from "@lib/config"
 import { placeOrder } from "@lib/data/cart"
 import { getAuthHeaders, setCartId } from "@lib/data/cookies"
+import { redirectTo } from "@lib/util/redirect-to"
 import { HttpTypes } from "@medusajs/types"
 import { unstable_rethrow } from "next/navigation"
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest } from "next/server"
 
 export async function GET(req: NextRequest) {
-  const { origin, searchParams } = req.nextUrl
+  const { searchParams } = req.nextUrl
 
   const cartId = searchParams.get("cart_id")
   const countryCode = searchParams.get("country_code")
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
     ? localePath(countryCode, localeFromCookie(req.cookies.get(LOCALE_COOKIE)?.value))
     : ""
   const rejected = () =>
-    NextResponse.redirect(`${origin}${prefix}/cart?error=payment_failed`)
+    redirectTo(`${prefix}/cart?error=payment_failed`)
 
   if (!cartId || !paymentIntent || !paymentIntentClientSecret) {
     return rejected()
@@ -73,7 +74,7 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    return NextResponse.redirect(`${origin}${prefix}/checkout?${params}`)
+    return redirectTo(`${prefix}/checkout?${params}`)
   }
 
   try {
@@ -81,9 +82,9 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     unstable_rethrow(error)
 
-    return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+    return redirectTo(`${prefix}/cart?error=order_failed`)
   }
 
   // Only reached when the cart did not convert into an order.
-  return NextResponse.redirect(`${origin}${prefix}/cart?error=order_failed`)
+  return redirectTo(`${prefix}/cart?error=order_failed`)
 }
