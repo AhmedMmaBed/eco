@@ -337,7 +337,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
         label: "أقصى عدد خطوات للسؤال",
         type: "select",
         options: ["2", "3", "4", "5", "6", "8", "10"].map((v) => ({ value: v, label: v })),
-        default: "4",
+        default: "8",
         help: "كل خطوة طلب للموديل. آخر خطوة لازم تجاوب بالكلام. الأقل أرخص.",
       },
       {

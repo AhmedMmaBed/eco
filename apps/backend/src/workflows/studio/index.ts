@@ -6,7 +6,7 @@ import { AI_MODULE } from "../../modules/ai"
 import AiModuleService from "../../modules/ai/service"
 import { newRunId } from "../ai/usage"
 import { aiGenerateImage, aiText, parseJsonObject } from "../ai-product/ai"
-import { storeFile } from "../ai-product/create"
+import { storeFile } from "../ai-product/images"
 import { createHeroSlideWorkflow, updateHeroSlideWorkflow } from "../store-content/hero-slides"
 import { storeDescription, storeName } from "../../lib/store-identity"
 

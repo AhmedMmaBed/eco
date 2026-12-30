@@ -57,8 +57,10 @@ request), which every request needs. They are the identical start of every reque
 automatically. Whether and how much OpenRouter's DeepSeek caches them shows in `cached_tokens` in the usage table
 after deployment; the scripted test cannot measure it.
 
-**Adding `create_product` (2026-12-30):** its definition and one instruction go with every request: the same 4
-questions send 79,745 characters (largest request 13,303, ≈ 19,939 tokens), +19%. Still −25% against the baseline.
+**Adding and editing everything (2026-12-30):** `read_records` and `save_record` replace `update_product`. The same 4
+questions send 81,950 characters (largest request 13,548, ≈ 20,491 tokens), +22%; still −23% against the baseline.
+The fields of a kind are sent only when it is read, not with every request. `max_steps` default is 8 (was 4), since a
+change takes search, read, propose and answer; a question that needs fewer steps costs the same as before.
 
 ## Phase 3: product drafts
 - **The page reader sends a focused text** (`focusedText` in `workflows/ai-product/source.ts`), at most 12,000

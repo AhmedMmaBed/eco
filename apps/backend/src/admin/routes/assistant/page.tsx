@@ -21,6 +21,7 @@ const EXAMPLES = [
   "زوّد أسعار كل راوترات TP-Link بنسبة 5%",
   "خلي سعر Tapo C200 بـ 12.900",
   "ضيف منتج جديد",
+  "اعمل عرض 10% على كاميرات Tapo لحد آخر الأسبوع",
   "فيه طلبات لسه ما اتشحنتش؟",
 ]
 
@@ -82,14 +83,14 @@ const AssistantPage = () => {
 
   const execute = useMutation({
     mutationFn: (action: Action) =>
-      sdk.client.fetch<{ result: string; product_id?: string }>("/admin/assistant/execute", { method: "POST", body: { action } }),
-    onSuccess: ({ result, product_id }, action) => {
+      sdk.client.fetch<{ result: string; kind?: string; id?: string }>("/admin/assistant/execute", { method: "POST", body: { action } }),
+    onSuccess: ({ result, kind, id }, action) => {
       toast.success(result)
-      // The id lets the next message ("انشره") refer to the product.
+      // The id lets the next message ("انشره") refer to the record.
       setAction(
         action.signature,
-        { state: "done", result, productId: product_id },
-        `(تم التنفيذ: ${action.summary.split("\n")[0]}${product_id ? ` [${product_id}]` : ""})`
+        { state: "done", result, productId: kind === "product" ? id : undefined },
+        `(تم التنفيذ: ${action.summary.split("\n")[0]}${id ? ` [${kind} ${id}]` : ""})`
       )
     },
     onError: (e: Error, action) => setAction(action.signature, { state: "failed", result: e.message }),
@@ -107,7 +108,7 @@ const AssistantPage = () => {
         <div>
           <Heading level="h1">المساعد الذكي</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            اسأل عن المنتجات والطلبات والمبيعات، أو اطلب تعديل أسعار ومنتجات أو إضافة منتج جديد. أي تعديل بيظهر كزرار، ومش بيتنفذ غير لما تضغط
+            اسأل عن المنتجات والطلبات والمبيعات، أو اطلب إضافة أو تعديل أي حاجة: منتجات وأسعار ومخزون وأقسام وعروض وبانرات وصفحات. أي تعديل بيظهر كزرار، ومش بيتنفذ غير لما تضغط
             "تنفيذ".
           </Text>
         </div>

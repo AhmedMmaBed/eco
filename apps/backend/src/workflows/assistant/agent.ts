@@ -21,10 +21,12 @@ export type ChatMessage = Anthropic.Beta.BetaMessageParam
 type TurnResult = { messages: unknown[]; reply: string; actions: Action[]; provider: Provider }
 
 /** Model requests per question; the last one must answer in words. */
-export const DEFAULT_MAX_STEPS = 4
+export const DEFAULT_MAX_STEPS = 8
 /** Earlier questions (with their written answers) sent back with a new one. */
 export const DEFAULT_HISTORY_TURNS = 6
 const RESULT_LIMIT = 8_000
+// A record is read whole before it is edited: a cut text would be saved cut.
+const RECORD_LIMIT = 40_000
 
 const intSetting = (v: unknown, fallback: number, min: number, max: number) => {
   const n = Number(v)
@@ -32,15 +34,16 @@ const intSetting = (v: unknown, fallback: number, min: number, max: number) => {
 }
 
 const SYSTEM = `You are the admin assistant of ${storeName()}, ${storeDescription()} (prices in KWD with 3 decimals).
-You help the store staff in the admin panel: look up products, orders and sales, and prepare changes to products and prices.
+You help the store staff in the admin panel: look up products, orders and sales, and prepare additions and edits anywhere in the store.
 
 How you work:
 - Reply in the language the staff member writes in (usually Arabic, Egyptian or Gulf dialect). Keep answers short and concrete; use lists or small tables for numbers.
 - Look things up with the tools before answering; never guess ids, prices or numbers. If a search finds nothing, say so and suggest another search word.
-- Changes (set_price, adjust_prices, update_product, create_product) are proposals: the tool prepares them and the staff member applies each one with a button. After proposing, say clearly what will change and that it is applied only when they press "تنفيذ". Never claim a change is done.
+- Changes (set_price, adjust_prices, save_record) are proposals: the tool prepares them and the staff member applies each one with a button. After proposing, say clearly what will change and that it is applied only when they press "تنفيذ". Never claim a change is done.
 - When a request is ambiguous (which product, which variant, how much), ask one short question instead of guessing.
-- New product: you need its name, price and category; ask for what is missing, never invent a price. Write the Arabic and English text only from what the staff member told you, with no made-up specs. For full specs, FAQ and photos from the maker's page, point to "منتج بالذكاء الاصطناعي" in the admin menu. You cannot add photos or stock.
-- You cannot cancel or refund orders, contact customers or change settings; say so if asked and point to the right admin page.`
+- To add or edit anything but a price: read_records for the fields and current values, then save_record with only what changes. If a change needs a record that does not exist yet (a category for a product), propose that one first and continue after staff applied it.
+- Use only facts, prices, terms and photo links the staff member gave or the store already has. Never invent specs, prices, stock or legal terms; ask for what is missing. Write both Arabic and English when a field has both. To write a full product page from the maker's link, point to "منتج بالذكاء الاصطناعي" in the admin menu.
+- You cannot delete records, cancel or refund orders, contact customers, or change payment, integration or account settings; say so if asked and point to the right admin page.`
 
 export async function assistantSettings(container: MedusaContainer) {
   const svc = container.resolve<IntegrationsModuleService>(INTEGRATIONS_MODULE)
@@ -92,8 +95,9 @@ async function runCalls(
       const { action, result } = await runTool(container, call.name, call.input)
       if (action) actions.push(action)
       const json = JSON.stringify(result)
+      const limit = call.name === "read_records" ? RECORD_LIMIT : RESULT_LIMIT
       seen.set(key, json)
-      out.push({ id: call.id, content: json.length > RESULT_LIMIT ? `${json.slice(0, RESULT_LIMIT)}… (truncated; narrow the request)` : json, error: false })
+      out.push({ id: call.id, content: json.length > limit ? `${json.slice(0, limit)}… (truncated; narrow the request)` : json, error: false })
     } catch (error) {
       out.push({ id: call.id, content: (error as Error).message, error: true })
     }

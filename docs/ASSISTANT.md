@@ -27,8 +27,24 @@ Switching provider starts a new conversation, because the two keep history in di
 | `list_orders`, `get_order`, `sales_summary` | read |
 | `whatsapp_inbox` | read |
 | `set_price` (one variant), `adjust_prices` (percent over many products, rounded) | proposal |
-| `update_product` (title, subtitle, description, published/draft) | proposal |
-| `create_product` (names, price, category, brand, SKU, copy; saved as a draft without photos or stock) | proposal |
+| `read_records` (any kind below: the list, or one record with its current values and allowed fields) | read |
+| `save_record` (add or edit one record of a kind) | proposal |
+
+Kinds of records (`workflows/assistant/records.ts`):
+
+| Kind | Add | Edit |
+|---|---|---|
+| `product`: names, copy, specs, FAQ, SEO, photos by link, categories, brand, add-ons, SKU, warranty, published/draft | yes (draft by default, with price and stock) | yes |
+| `stock` of a variant (turns tracking on) | – | yes |
+| `category`, `collection`, `brand`, `addon_group`, `spec_template` | yes | yes |
+| `offer` (sale prices for a period) | yes | name, dates, pause |
+| `coupon` | yes | on/off |
+| `hero_slide`, `trust_badge` | yes | yes |
+| `contact`, `page` (policies: draft and publish) | – | yes |
+| `quote_request`, `install_request` (status and note) | – | yes |
+
+To add a kind, add an entry to `kinds` with its validator, `list`, `get` and `save`; nothing else changes, and the text
+sent with each request grows only by the kind's name.
 
 A proposal becomes a card with **تنفيذ / تجاهل**. The card's summary shows old → new values read from the store at
 the time of the proposal. Pressing تنفيذ sends the action to `POST /admin/assistant/execute`, which:
@@ -36,10 +52,18 @@ the time of the proposal. Pressing تنفيذ sends the action to `POST /admin/a
 - applies it through Medusa's own workflows. Prices in other currencies are kept;
 - logs who applied it.
 
-It cannot cancel or refund orders, message customers or change settings.
+It cannot delete anything, cancel or refund orders, message customers, or change keys, payment or account settings. It
+also cannot add colours or sizes to an existing product, or upload a photo from the staff member's device.
+
+Safeguards of `save_record`:
+- Fields go through the same validators and workflows as the admin pages.
+- The card shows the new text whole, and old → new for each changed field.
+- An edit is refused if a field it changes was edited after the proposal.
+- A second record with the same name, link, code or SKU is refused, so pressing twice adds nothing twice.
+- An offer is refused if a regular price changed after the proposal.
 
 ## How it runs
-`POST /admin/assistant/chat` runs one turn: Claude with the tools until it answers, at most 10 steps.
+`POST /admin/assistant/chat` runs one turn: Claude with the tools until it answers, at most `max_steps` (default 8).
 - **Anthropic model settings:** adaptive thinking, effort `medium`, prompt caching, and server-side fallbacks
   (`fallbacks: "default"`). OpenRouter requests send only the model, messages and tools.
 - **History:** the conversation is kept in the admin's browser (localStorage) and sent back whole each turn, thinking

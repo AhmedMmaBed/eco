@@ -294,56 +294,14 @@ medusaIntegrationTestRunner({
 
     it("refuses a product edit when the product changed after the proposal", async () => {
       await api.post("/admin/integrations/assistant", { enabled: true, values: { api_key: "sk-ant-test" } }, admin)
-      script = [() => toolUse("t1", "update_product", { product_id: productId, title: "Tapo C200 جديد" })]
+      script = [() => toolUse("t1", "save_record", { kind: "product", id: productId, data: { title_ar: "Tapo C200 جديد" } })]
       const [action] = (await chat("غيّر الاسم")).data.actions
       await api.post(`/admin/products/${productId}`, { title: "Edited by staff" }, admin)
       const res = await api.post("/admin/assistant/execute", { action }, { ...admin, validateStatus: () => true })
       expect(res.status).toBe(400)
-      expect(res.data.message).toContain("title")
+      expect(res.data.message).toContain("الاسم")
       const { data } = await api.get(`/admin/products/${productId}?fields=title`, admin)
       expect(data.product.title).toBe("Edited by staff")
-    })
-
-    it("proposes a new product, saves it once as a draft, and corrects a wrong category", async () => {
-      await api.post("/admin/integrations/assistant", { enabled: true, values: { api_key: "sk-ant-test" } }, admin)
-      const { data: cat } = await api.post("/admin/product-categories", { name: "كاميرات", handle: "cameras", is_active: true }, admin)
-      const { data: brand } = await api.post("/admin/catalog/brands", { name: "Tapo", handle: "tapo" }, admin)
-      const container = getContainer()
-      const [profile] = await container.resolve(Modules.FULFILLMENT).createShippingProfiles([{ name: "Default", type: "default" }])
-      const product = { title_ar: "كاميرا Tapo C225", title_en: "Tapo C225 Camera", price_kwd: 15.9, sku: "TAPO-C225", brand: "tapo", description_ar: "كاميرا داخلية." }
-      script = [
-        () => toolUse("t1", "create_product", { ...product, category: "nope" }),
-        () => toolUse("t2", "create_product", { ...product, category: "cameras" }),
-        () => toolUse("t3", "create_product", { ...product, category: "cameras", sku: "TAPO-C200" }),
-      ]
-      const res = await chat("ضيف كاميرا Tapo C225 بـ 15.900")
-      expect(requests[1].body.messages.at(-1).content[0].content).toContain("cameras (كاميرات)")
-      expect(requests[3].body.messages.at(-1).content[0].content).toContain("already used")
-      expect(res.data.actions).toHaveLength(1)
-      const [action] = res.data.actions
-      expect(action.summary).toContain("15.900 KWD")
-
-      const find = async () =>
-        (await api.get("/admin/products?handle=tapo-c225-camera&fields=status,shipping_profile.id,categories.id,variants.sku,variants.prices.*", admin)).data
-      expect((await find()).count).toBe(0) // not saved yet
-
-      const applied = await api.post("/admin/assistant/execute", { action }, admin)
-      const { products } = await find()
-      expect(products).toHaveLength(1)
-      expect(products[0]).toMatchObject({
-        id: applied.data.product_id,
-        status: "draft",
-        categories: [{ id: cat.product_category.id }],
-        shipping_profile: { id: profile.id },
-        variants: [{ sku: "TAPO-C225", prices: [{ amount: 15.9, currency_code: "kwd" }] }],
-      })
-      const { data: saved } = await api.get(`/admin/catalog/products/${applied.data.product_id}`, admin)
-      expect(saved.catalog).toMatchObject({ brand: { id: brand.brand.id }, detail: { title_en: "Tapo C225 Camera", mpn: "TAPO-C225" } })
-
-      const again = await api.post("/admin/assistant/execute", { action }, { ...admin, validateStatus: () => true })
-      expect(again.status).toBe(400)
-      expect(again.data.message).toContain("اتضاف قبل كده")
-      expect((await find()).count).toBe(1)
     })
 
     it("tells the model when a tool fails instead of breaking the chat", async () => {

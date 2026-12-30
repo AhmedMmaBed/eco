@@ -4,7 +4,7 @@ import { AddressInfo } from "node:net"
 import { medusaIntegrationTestRunner } from "@medusajs/test-utils"
 import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/framework/utils"
 
-import { storeFile } from "../../src/workflows/ai-product/create"
+import { storeFile } from "../../src/workflows/ai-product/images"
 
 jest.setTimeout(120 * 1000)
 
