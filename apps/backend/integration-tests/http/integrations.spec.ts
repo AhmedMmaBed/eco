@@ -4,7 +4,7 @@ import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/
 jest.setTimeout(120 * 1000)
 
 // Keys entered in the admin, not the environment.
-for (const name of ["KLICKPAY_CLIENT_ID", "KLICKPAY_CLIENT_SECRET", "KLICKPAY_METHODS", "QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET"]) {
+for (const name of ["KLICKPAY_ACCESS_TOKEN", "KLICKPAY_CLIENT_ID", "KLICKPAY_CLIENT_SECRET", "KLICKPAY_METHODS", "QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET"]) {
   delete process.env[name]
 }
 

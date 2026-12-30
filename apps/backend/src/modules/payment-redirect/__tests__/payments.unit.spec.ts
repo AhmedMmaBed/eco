@@ -147,6 +147,24 @@ describe("KlickPay", () => {
     await expect(client.createPayment("google-pay", input)).rejects.toThrow("another payment method")
   })
 
+  it("sends a dashboard token as is and reports when KlickPay rejects it", async () => {
+    let status = 200
+    const fetchMock = jest
+      .spyOn(global, "fetch")
+      .mockImplementation(async () => new Response(JSON.stringify({ success: true, data: { status: "paid" } }), { status }))
+    try {
+      const client = new KlickPayClient("https://kpay.test", "", "", "web-token")
+      expect((await client.status("QI1")).data?.status).toBe("paid")
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+      expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ Authorization: "Bearer web-token" })
+      status = 401
+      await expect(client.status("QI1")).rejects.toThrow("rejected the access token")
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    } finally {
+      fetchMock.mockRestore()
+    }
+  })
+
   it("finds the access token wherever the API puts it", () => {
     expect(KlickPayClient.readToken({ data: { access_token: "a", expires_in: 3600 } })).toEqual({ token: "a", expiresIn: 3600 })
     expect(KlickPayClient.readToken({ token: "b" })).toEqual({ token: "b", expiresIn: null })

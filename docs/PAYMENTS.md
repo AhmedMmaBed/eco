@@ -50,7 +50,8 @@
 
 - **المرجع:** "KlickPay API v3 Documentation v0.6".
 - **الـ Staging:** `https://api.staging.klick-pay.com/v3`، وده الافتراضي.
-- **الإنتاج:** الدوك مكتوب فيه إن `api.klick-pay.com/v3` **placeholder**. متحطوش في `KLICKPAY_BASE_URL` غير لما KlickPay يأكده كتابة.
+- **الإنتاج:** الدوك مكتوب فيه إن `api.klick-pay.com/v3` **placeholder**. اتجرب يوم 2026-12-30 من غير مفاتيح وبيرد بنفس ردود الـ API (`401 UNAUTHORIZED`)، بس ده مش تأكيد منهم. متحطوش في `KLICKPAY_BASE_URL` غير لما KlickPay يأكده كتابة.
+- **الدخول:** يا إما الـ Web Access Token الجاهز من لوحة KlickPay (`KLICKPAY_ACCESS_TOKEN`)، يا إما Client ID وClient Secret. لو التوكن موجود، هو اللي بيتستخدم.
 - **الإعدادات:** `KLICKPAY_CLIENT_ID`، `KLICKPAY_CLIENT_SECRET`، `KLICKPAY_WEBHOOK_SECRET`، و`KLICKPAY_METHODS=knet,card,apple_pay`.
 - **كارت الاختبار:** اختار "Knet Test Card [KNET1]"، والرقم `888888` + `0000000001`، وتاريخ الانتهاء 09/2030، والـ PIN `0000`.
 - **التوقيع:** HMAC-SHA256 على الـ body الخام بالـ webhook secret، مع رفض أي طلب أقدم من 5 دقايق.

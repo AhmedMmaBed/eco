@@ -103,6 +103,7 @@ services:
       # Payments: each gateway turns on when its keys are set.
       # "true" lets orders through without payment (testing only).
       ALLOW_MANUAL_PAYMENT: ${ALLOW_MANUAL_PAYMENT:-false}
+      KLICKPAY_ACCESS_TOKEN: ${KLICKPAY_ACCESS_TOKEN}
       KLICKPAY_CLIENT_ID: ${KLICKPAY_CLIENT_ID}
       KLICKPAY_CLIENT_SECRET: ${KLICKPAY_CLIENT_SECRET}
       KLICKPAY_WEBHOOK_SECRET: ${KLICKPAY_WEBHOOK_SECRET}

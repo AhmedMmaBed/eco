@@ -133,6 +133,7 @@ const paymentProviders = [
     resolve: "./src/modules/payment-klickpay",
     id,
     options: {
+      accessToken: env.KLICKPAY_ACCESS_TOKEN,
       clientId: env.KLICKPAY_CLIENT_ID,
       clientSecret: env.KLICKPAY_CLIENT_SECRET,
       webhookSecret: env.KLICKPAY_WEBHOOK_SECRET,

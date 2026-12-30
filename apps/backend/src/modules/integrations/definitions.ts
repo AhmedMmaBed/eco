@@ -15,6 +15,8 @@ export type FieldDefinition = {
   public?: boolean
   /** Needed before the integration can be switched on. */
   required?: boolean
+  /** Not required when this other field has a value. */
+  unless?: string
   /** Environment variable used when the field is empty. */
   env?: string
   default?: string | string[]
@@ -115,8 +117,15 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     description: "الدفع بكي نت وفيزا/ماستركارد وApple Pay عن طريق KlickPay.",
     docs: "docs/PAYMENTS.md",
     fields: [
-      { key: "client_id", label: "Client ID", type: "text", required: true, env: "KLICKPAY_CLIENT_ID" },
-      { key: "client_secret", label: "Client Secret", type: "secret", required: true, env: "KLICKPAY_CLIENT_SECRET" },
+      {
+        key: "access_token",
+        label: "Web Access Token",
+        type: "secret",
+        env: "KLICKPAY_ACCESS_TOKEN",
+        help: "من لوحة KlickPay: Generate API Access Token ← Copy. لو حطيته، سيب Client ID وClient Secret فاضيين.",
+      },
+      { key: "client_id", label: "Client ID", type: "text", required: true, unless: "access_token", env: "KLICKPAY_CLIENT_ID" },
+      { key: "client_secret", label: "Client Secret", type: "secret", required: true, unless: "access_token", env: "KLICKPAY_CLIENT_SECRET" },
       {
         key: "webhook_secret",
         label: "Webhook secret_key",
@@ -437,5 +446,5 @@ export function resolveValues(
 
 /** Required fields that still have no value. */
 export function missingFields(def: IntegrationDefinition, values: IntegrationValues) {
-  return def.fields.filter((f) => f.required && !values[f.key]).map((f) => f.key)
+  return def.fields.filter((f) => f.required && !values[f.key] && !(f.unless && values[f.unless])).map((f) => f.key)
 }

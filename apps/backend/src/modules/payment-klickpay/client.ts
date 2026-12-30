@@ -50,7 +50,9 @@ export class KlickPayClient {
   constructor(
     private readonly baseUrl: string,
     private readonly clientId: string,
-    private readonly clientSecret: string
+    private readonly clientSecret: string,
+    /** Long-life token made in KlickPay's dashboard; used as is instead of the client id and secret. */
+    private readonly webToken?: string
   ) {}
 
   // The docs say the token field name may vary and may be nested under data.
@@ -63,6 +65,9 @@ export class KlickPayClient {
   }
 
   private async accessToken(force = false): Promise<string> {
+    if (this.webToken) {
+      return this.webToken
+    }
     if (!force && this.token && this.token.expires > Date.now()) {
       return this.token.value
     }
@@ -92,8 +97,11 @@ export class KlickPayClient {
         },
         body: JSON.stringify(payload),
       })
-      if (status === 401 && !retry) {
-        continue
+      if (status === 401) {
+        if (!retry && !this.webToken) {
+          continue
+        }
+        break
       }
       return typeof body === "object" && body ? body : { success: false, message: String(body) }
     }

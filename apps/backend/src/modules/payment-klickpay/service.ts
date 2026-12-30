@@ -15,6 +15,8 @@ import {
 import { KLICKPAY_STAGING_URL, KlickPayClient, KlickPayMethod, klickPayStatus, verifyKlickPaySignature } from "./client"
 
 export type KlickPayOptions = RedirectOptions & {
+  /** Long-life token from KlickPay's dashboard, instead of the two below. */
+  accessToken?: string
   clientId?: string
   clientSecret?: string
   /** Secret saved as secret_key in KlickPay's webhook settings. */
@@ -58,6 +60,7 @@ class KlickPayProviderService extends RedirectPaymentProvider<KlickPayOptions> {
 
   protected fromSettings(values: IntegrationValues): Partial<KlickPayOptions> {
     return {
+      accessToken: values.access_token as string | undefined,
       clientId: values.client_id as string | undefined,
       clientSecret: values.client_secret as string | undefined,
       webhookSecret: values.webhook_secret as string | undefined,
@@ -72,14 +75,14 @@ class KlickPayProviderService extends RedirectPaymentProvider<KlickPayOptions> {
   }
 
   private async client(): Promise<KlickPayClient> {
-    const { baseUrl, clientId, clientSecret } = await this.opts()
-    if (!clientId || !clientSecret) {
+    const { baseUrl, accessToken, clientId = "", clientSecret = "" } = await this.opts()
+    if (!accessToken && (!clientId || !clientSecret)) {
       throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "KlickPay is not configured")
     }
     const base = (baseUrl || KLICKPAY_STAGING_URL).replace(/\/$/, "")
-    const key = `${base}|${clientId}|${clientSecret}`
+    const key = `${base}|${accessToken ?? ""}|${clientId}|${clientSecret}`
     if (!clients.has(key)) {
-      clients.set(key, new KlickPayClient(base, clientId, clientSecret))
+      clients.set(key, new KlickPayClient(base, clientId, clientSecret, accessToken))
     }
     return clients.get(key)!
   }

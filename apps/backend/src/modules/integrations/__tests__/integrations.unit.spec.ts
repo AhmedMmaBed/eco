@@ -19,6 +19,12 @@ describe("integration settings", () => {
     expect(saved.values).toMatchObject({ client_id: "admin-id", client_secret: "s", methods: ["knet"] })
   })
 
+  it("accepts KlickPay's dashboard token in place of the client id and secret", () => {
+    const row = (config: object) => ({ enabled: true, config, secrets: null })
+    expect(resolveIntegration("klickpay", row({}), {}).missing).toEqual(["client_id", "client_secret"])
+    expect(resolveIntegration("klickpay", null, { KLICKPAY_ACCESS_TOKEN: "tok" })).toMatchObject({ active: true, missing: [] })
+  })
+
   it("is inactive when switched off or missing a required key", () => {
     const env = { KLICKPAY_CLIENT_ID: "id", KLICKPAY_CLIENT_SECRET: "secret" }
     expect(resolveIntegration("klickpay", { enabled: false, config: {}, secrets: null }, env).active).toBe(false)
