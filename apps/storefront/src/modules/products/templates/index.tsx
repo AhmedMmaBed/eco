@@ -187,7 +187,7 @@ export default async function ProductTemplate({
         </div>
       ) : (
         <div className="content-container grid grid-cols-1 small:grid-cols-[1.05fr_1fr] gap-6 small:gap-10 items-start">
-          <div className="sticky top-28">
+          <div className="small:sticky small:top-28">
             <Gallery images={images} title={text.title} layout="desktop" />
             <div className="mt-4">
               <ProductVideo product={product} />
