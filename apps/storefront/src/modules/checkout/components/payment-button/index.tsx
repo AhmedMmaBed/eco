@@ -3,7 +3,7 @@
 import { useT } from "@i18n/client"
 import { isBnpl, isManual, isRedirectGateway, isStripeLike } from "@lib/constants"
 import { placeOrder, startGatewayCheckout } from "@lib/data/cart"
-import { gatewaySessionData } from "@lib/util/gateway-session"
+import { gatewaySessionData, openGatewayLink } from "@lib/util/gateway-session"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
@@ -170,9 +170,22 @@ const StripePaymentButton = ({
 }
 
 // KNET, cards, wallets (KlickPay), Taly and Deema all pay on the gateway's
-// own page. A fresh session right before leaving makes the link match the
-// final total; the order is placed when the customer comes back to
-// /api/payment-redirect and the backend has confirmed the payment.
+// own page. The link made at the payment step is used once; a second try, or a
+// changed total, gets a new one. The order is placed when the customer comes
+// back to /api/payment-redirect and the backend has confirmed the payment.
+const USED_LINK_KEY = "laly_gateway_link"
+const usedLink = (sessionId?: string) => {
+  try {
+    if (sessionId) {
+      sessionStorage.setItem(USED_LINK_KEY, sessionId)
+    }
+    return sessionStorage.getItem(USED_LINK_KEY)
+  } catch {
+    // Storage blocked: unknown, so a new link is made.
+    return null
+  }
+}
+
 const RedirectGatewayButton = ({
   cart,
   providerId,
@@ -192,11 +205,14 @@ const RedirectGatewayButton = ({
   const handlePayment = async () => {
     setSubmitting(true)
     setErrorMessage(null)
-    const { url, error } = await startGatewayCheckout(
-      cart,
-      providerId,
-      gatewaySessionData(cart, countryCode, window.location.origin)
-    )
+    const data = gatewaySessionData(cart, countryCode, window.location.origin)
+    const open = openGatewayLink(cart, providerId, data.return_url)
+    // Marked before leaving; if the mark cannot be stored, do not reuse.
+    if (open && usedLink() !== open.sessionId && usedLink(open.sessionId) === open.sessionId) {
+      window.location.assign(open.url)
+      return
+    }
+    const { url, error } = await startGatewayCheckout(cart, providerId, data)
     if (url) {
       // Keep the spinner: the browser is leaving the page.
       window.location.assign(url)

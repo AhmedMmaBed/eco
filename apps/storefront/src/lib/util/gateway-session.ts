@@ -26,3 +26,34 @@ export const gatewaySessionData = (
     locale: "ar",
   }
 }
+
+const LINK_MAX_AGE_MS = 10 * 60 * 1000
+
+/**
+ * The payment link made when the customer chose the method, if it is still
+ * good to use: same total, same return address, recent. Reusing it keeps one
+ * link per attempt in the gateway's dashboard.
+ */
+export const openGatewayLink = (
+  cart: HttpTypes.StoreCart,
+  providerId: string,
+  returnUrl: string,
+  now = Date.now()
+) => {
+  const session = cart.payment_collection?.payment_sessions?.find(
+    (s) => s.provider_id === providerId && s.status === "pending"
+  ) as (HttpTypes.StorePaymentSession & { created_at?: string }) | undefined
+  const url = session?.data?.redirect_url
+  const age = now - new Date(session?.created_at ?? 0).getTime()
+  if (
+    !session ||
+    typeof url !== "string" ||
+    !url.startsWith("https://") ||
+    session.data?.return_url !== returnUrl ||
+    session.data?.amount !== Math.round((cart.total ?? 0) * 1000) / 1000 ||
+    !(age < LINK_MAX_AGE_MS)
+  ) {
+    return null
+  }
+  return { sessionId: session.id, url }
+}
