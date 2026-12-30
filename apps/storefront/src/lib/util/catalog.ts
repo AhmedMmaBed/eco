@@ -63,6 +63,9 @@ export type AddonGroup = {
   id: string
   name_ar: string
   name_en: string
+  image_url?: string | null
+  description_ar?: string | null
+  description_en?: string | null
   kind?: string
   selection: "single" | "multiple"
   is_required?: boolean

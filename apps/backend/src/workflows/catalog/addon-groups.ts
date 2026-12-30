@@ -23,7 +23,10 @@ export type AddonOptionInput = {
 }
 
 export type AddonGroupInput = Partial<
-  Pick<GroupData, "kind" | "selection" | "is_required" | "rank">
+  Pick<
+    GroupData,
+    "kind" | "selection" | "is_required" | "rank" | "image_url" | "description_ar" | "description_en"
+  >
 > & {
   name_ar: string
   name_en: string
@@ -63,6 +66,9 @@ const snapshot = (group: Awaited<ReturnType<typeof loadGroup>>) => ({
   id: group.id,
   name_ar: group.name_ar,
   name_en: group.name_en,
+  image_url: group.image_url,
+  description_ar: group.description_ar,
+  description_en: group.description_en,
   kind: group.kind,
   selection: group.selection,
   is_required: group.is_required,

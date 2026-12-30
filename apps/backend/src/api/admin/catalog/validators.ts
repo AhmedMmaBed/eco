@@ -62,6 +62,9 @@ const addonOption = z
 const addonGroupFields = {
   name_ar: text(),
   name_en: text(),
+  image_url: httpsUrl,
+  description_ar: optionalText(1000),
+  description_en: optionalText(1000),
   kind: z.enum(["ram", "ssd", "hdd", "memory_card", "installation", "warranty", "other"]).optional(),
   selection: z.enum(["single", "multiple"]).optional(),
   is_required: z.boolean().optional(),

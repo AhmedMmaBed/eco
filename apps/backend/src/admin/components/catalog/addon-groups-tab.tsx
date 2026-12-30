@@ -10,6 +10,7 @@ import {
   Switch,
   Table,
   Text,
+  Textarea,
   toast,
 } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -35,6 +36,9 @@ const GroupDrawer = ({ group, onClose }: { group: AddonGroup | null; onClose: ()
   const [values, setValues] = useState({
     name_ar: group?.name_ar ?? "",
     name_en: group?.name_en ?? "",
+    image_url: group?.image_url ?? "",
+    description_ar: group?.description_ar ?? "",
+    description_en: group?.description_en ?? "",
     kind: group?.kind ?? "other",
     selection: group?.selection ?? "single",
     is_required: group?.is_required ?? false,
@@ -57,12 +61,20 @@ const GroupDrawer = ({ group, onClose }: { group: AddonGroup | null; onClose: ()
   const update = (i: number, patch: Partial<OptionRow>) =>
     setOptions((s) => s.map((o, j) => (j === i ? { ...o, ...patch } : o)))
 
+  const upload = useMutation({
+    mutationFn: (file: File) => sdk.admin.upload.create({ files: [file] }),
+    onSuccess: ({ files }) => setValues((v) => ({ ...v, image_url: files[0].url })),
+    onError: (e: Error) => toast.error(e.message),
+  })
   const save = useMutation({
     mutationFn: () =>
       sdk.client.fetch(group ? `${ENDPOINT}/${group.id}` : ENDPOINT, {
         method: "POST",
         body: {
           ...values,
+          image_url: values.image_url.trim() || null,
+          description_ar: values.description_ar.trim() || null,
+          description_en: values.description_en.trim() || null,
           rank: Number(values.rank) || 0,
           // Rows keep their id so carts that reference them stay valid.
           options: options.map((o, i) => ({
@@ -160,6 +172,49 @@ const GroupDrawer = ({ group, onClose }: { group: AddonGroup | null; onClose: ()
               />
               إلزامي (لا يمكن الشراء بدون اختيار)
             </label>
+            <div className="flex flex-col gap-1.5">
+              <Label size="small" weight="plus">
+                شرح للعميل (عربي)
+              </Label>
+              <Textarea
+                value={values.description_ar}
+                onChange={(e) => setValues({ ...values, description_ar: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label size="small" weight="plus">
+                Description (English)
+              </Label>
+              <Textarea
+                dir="ltr"
+                value={values.description_en}
+                onChange={(e) => setValues({ ...values, description_en: e.target.value })}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5 md:col-span-2">
+              <Label size="small" weight="plus" htmlFor="addon-image">
+                الصورة (رابط https أو رفع ملف)
+              </Label>
+              <div className="flex flex-wrap items-center gap-3">
+                {values.image_url && (
+                  <img src={values.image_url} alt="" className="h-12 w-12 rounded-md object-contain" />
+                )}
+                <Input
+                  id="addon-image"
+                  dir="ltr"
+                  placeholder="https://"
+                  value={values.image_url}
+                  onChange={(e) => setValues({ ...values, image_url: e.target.value })}
+                />
+                <input
+                  type="file"
+                  accept="image/*"
+                  aria-label="رفع صورة"
+                  disabled={upload.isPending}
+                  onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])}
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3">
@@ -240,7 +295,7 @@ export const AddonGroupsTab = () => {
         <div>
           <Heading level="h2">القطع الإضافية</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            مجموعات مثل ترقية الرام أو SSD أو هارد المراقبة. فعّلها لكل منتج من صفحة المنتج.
+            مجموعات مثل ترقية الرام أو كارت الذاكرة أو التركيب أو شريحة البيانات. فعّلها لكل منتج من صفحة المنتج.
           </Text>
         </div>
         <Button size="small" variant="secondary" onClick={() => setEditing("new")}>

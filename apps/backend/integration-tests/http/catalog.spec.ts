@@ -110,6 +110,8 @@ medusaIntegrationTestRunner({
           name_ar: "هارد مراقبة",
           name_en: "Surveillance HDD",
           kind: "hdd",
+          image_url: "https://example.com/hdd.png",
+          description_en: "Made for recording",
           options: [
             { name_ar: "1 تيرا", name_en: "1TB", price: 17.5 },
             { name_ar: "2 تيرا", name_en: "2TB", price: 24.9 },
@@ -211,6 +213,16 @@ medusaIntegrationTestRunner({
       await api.post(`/admin/catalog/products/${productId}`, { addon_group_ids: [group.id] }, adminHeaders)
       const cartId = await newCart()
       const option = group.options.find((o) => o.name_en === "1TB")
+
+      // The product page builds its add-on cards from these fields.
+      const { data: page } = await api.get(
+        `/store/products/${productId}?fields=+addon_groups.*,+addon_groups.options.*`,
+        storeHeaders
+      )
+      expect(page.product.addon_groups[0]).toMatchObject({
+        image_url: "https://example.com/hdd.png",
+        description_en: "Made for recording",
+      })
 
       const add = (quantity: number) =>
         api.post(

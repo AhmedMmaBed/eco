@@ -9,6 +9,10 @@ const AddonGroup = model
     id: model.id({ prefix: "adgp" }).primaryKey(),
     name_ar: model.text(),
     name_en: model.text(),
+    // Shown on the add-on card of the product page.
+    image_url: model.text().nullable(),
+    description_ar: model.text().nullable(),
+    description_en: model.text().nullable(),
     kind: model
       .enum(["ram", "ssd", "hdd", "memory_card", "installation", "warranty", "other"])
       .default("other"),
