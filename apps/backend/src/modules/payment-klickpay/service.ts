@@ -139,18 +139,21 @@ class KlickPayProviderService extends RedirectPaymentProvider<KlickPayOptions> {
     }
     const data = payload.data as Record<string, unknown>
     const event = String(data.event_type ?? "")
+    if (event === "refund.failed" || event === "refund.under_review") {
+      // The store already recorded this refund when it was requested.
+      this.logger_.error(`KlickPay ${event} for ${data.payment_id} (${data.refund_reference}): ${data.gateway_message ?? ""}`)
+    }
     if (!event.startsWith("payment.")) {
       return null
     }
-    // Our session id goes out as transction_reference and comes back as
-    // client_reference. Payment events are not documented to carry it; the
-    // reconcile job and the customer's redirect cover payments without it.
+    const invoice = String(data.payment_id ?? data.invoice_id ?? "")
+    // Payment events carry KlickPay's payment_id but not our reference.
     const reference = typeof data.client_reference === "string" ? data.client_reference : null
-    const invoice = String(data.invoice_id ?? data.payment_id ?? "")
+    const sessionId = (await this.sessionByExternalId(invoice)) ?? sessionFromReference(reference)
     // The webhook is a hint: the status API is the source of truth.
     const confirmed = invoice ? await this.fetchStatus(invoice) : null
     return {
-      session_id: sessionFromReference(reference),
+      session_id: sessionId,
       status: confirmed?.status ?? klickPayStatus({ event }),
       amount: confirmed?.amount,
     }

@@ -252,6 +252,30 @@ medusaIntegrationTestRunner({
       }
     })
 
+    it("places the order from KlickPay's payment webhook when the customer never returns", async () => {
+      await startKnet()
+      gateway.paid = true
+      gateway.paidAmount = "27.400"
+      // Payment events carry payment_id only, never our reference.
+      const paymentId = `QI${gateway.links.length}`
+      const body = JSON.stringify({ event_type: "payment.success", invoice_id: paymentId, payment_id: paymentId, result: "CAPTURED" })
+      await api.post("/hooks/payment/klickpay_knet", body, {
+        headers: {
+          "content-type": "application/json",
+          "x-klickpay-signature": createHmac("sha256", "whsec").update(body).digest("hex"),
+          "x-klickpay-timestamp": String(Math.floor(Date.now() / 1000)),
+        },
+      })
+      // Medusa handles payment webhooks a few seconds after they arrive.
+      let orders: { payment_status: string }[] = []
+      for (let i = 0; i < 30 && !orders.length; i++) {
+        await new Promise((r) => setTimeout(r, 1000))
+        orders = (await api.get("/admin/orders?fields=id,payment_status", adminHeaders)).data.orders
+      }
+      expect(orders).toHaveLength(1)
+      expect(orders[0].payment_status).toBe("captured")
+    })
+
     it("ignores webhooks without a valid KlickPay signature", async () => {
       const session = await startKnet()
       gateway.paid = true

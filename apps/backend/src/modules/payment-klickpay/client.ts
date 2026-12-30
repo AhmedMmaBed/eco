@@ -20,6 +20,19 @@ type Envelope<T> = {
   details?: Record<string, unknown>
 }
 
+/**
+ * Google Pay refuses references over 25 bytes and every other method over 50.
+ * "payses_<26 chars>.<attempt>" is shortened to the id's random part plus the
+ * attempt; the payment is found again by KlickPay's payment_id.
+ */
+export function klickPayReference(method: KlickPayMethod, reference: string) {
+  if (method !== "google-pay") {
+    return reference.slice(0, 50)
+  }
+  const [session, attempt] = reference.split(".")
+  return (attempt ? `${session.slice(-16)}-${attempt}` : session.slice(-16)).slice(0, 25)
+}
+
 export type PaymentLink = { payment_id: string; payment_url: string; amount?: string; payment_method?: string }
 export type PaymentStatus = {
   event?: string
@@ -101,11 +114,15 @@ export class KlickPayClient {
     }
   ): Promise<PaymentLink> {
     const total = input.amount.toFixed(3)
+    // Google Pay charges two decimals, so 10.005 would be paid as another amount.
+    if (method === "google-pay" && !total.endsWith("0")) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "Google Pay cannot charge this total. Please choose another payment method")
+    }
     const res = await this.call<PaymentLink>(`/payments/${method}`, {
       client_name: input.name,
       client_email: input.email,
       client_phone: input.phone,
-      transction_reference: input.reference.slice(0, 50),
+      transction_reference: klickPayReference(method, input.reference),
       transction_amount: Number(total),
       success_page: input.successUrl,
       error_page: input.errorUrl,

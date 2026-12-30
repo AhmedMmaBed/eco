@@ -54,13 +54,15 @@
 - **الإعدادات:** `KLICKPAY_CLIENT_ID`، `KLICKPAY_CLIENT_SECRET`، `KLICKPAY_WEBHOOK_SECRET`، و`KLICKPAY_METHODS=knet,card,apple_pay`.
 - **كارت الاختبار:** اختار "Knet Test Card [KNET1]"، والرقم `888888` + `0000000001`، وتاريخ الانتهاء 09/2030، والـ PIN `0000`.
 - **التوقيع:** HMAC-SHA256 على الـ body الخام بالـ webhook secret، مع رفض أي طلب أقدم من 5 دقايق.
+- **ربط الـ Webhook بالطلب:** أحداث الدفع فيها `payment_id` بس، من غير `client_reference`، فالكود بيلاقي جلسة الدفع بالـ `payment_id`.
+- **إعداد الـ Webhook:** `POST /webhooks/config` بـ Bearer token، والـ body: `webhook_url` و`secret_key` و`events` (قايمة مش فاضية) و`is_active: 1`. الـ `secret_key` هو نفس قيمة `KLICKPAY_WEBHOOK_SECRET`.
+- **Google Pay:** المرجع أقصاه 25 بايت (باقي الطرق 50)، فبيتبعت مختصر. والمبلغ بخانتين عشريتين بس، فالإجمالي اللي فيه فلس مفرد (زي 10.005) بيترفض قبل الدفع.
 - **الاسترجاع:** لو رصيد محفظة التاجر عند KlickPay مش كفاية، الاسترجاع **بيتأجل** (`pending_collection`) لحد ما تشحن المحفظة، وبيتسجل في لوج الـ provider.
 
 **أسئلة لازم تتبعت لـ KlickPay قبل الإطلاق** (الدوك مش بيجاوبها):
 1. رابط الإنتاج الرسمي.
-2. شكل الـ body بتاع `POST /webhooks/config` و`POST /auth/renew`، ومدة صلاحية التوكن. حالياً الكود بيجدد التوكن كل ساعة أو لما يرجع 401.
-3. هل webhooks الدفع (`payment.success`) فيها `client_reference`؟ لو أيوه، الربط بالطلب بيبقى فوري. لو لأ، الـ Job بيكمّل الطلب خلال 5 دقايق.
-4. كارت اختبار للرفض.
+2. شكل الـ body بتاع `POST /auth/renew`، ومدة صلاحية التوكن. حالياً الكود بيجدد التوكن كل ساعة أو لما يرجع 401.
+3. كارت اختبار للرفض.
 
 ## Taly (قسّمها على 3 أو 4)
 

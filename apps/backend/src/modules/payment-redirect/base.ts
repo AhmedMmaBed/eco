@@ -133,6 +133,22 @@ export abstract class RedirectPaymentProvider<TOptions extends RedirectOptions> 
     return readIntegration(this.pg_, this.integration)
   }
 
+  /** The session whose current checkout has this gateway id, for webhooks that do not echo our reference. */
+  protected async sessionByExternalId(externalId: string): Promise<string | null> {
+    if (!this.pg_ || !externalId) {
+      return null
+    }
+    const { rows } = await this.pg_.raw(
+      `select id from payment_session
+       where data->>'external_id' = ? and provider_id like ? and deleted_at is null
+         and created_at > now() - interval '30 days'
+       order by created_at desc limit 1`,
+      [externalId, `pp_${this.integration}_%`]
+    )
+    const id = rows?.[0]?.id
+    return typeof id === "string" ? id : null
+  }
+
   /** Options as configured right now: keys can change without a restart. */
   protected async opts(): Promise<TOptions> {
     return { ...this.options_, ...this.fromSettings((await this.settings()).values) }

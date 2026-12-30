@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto"
 
 import { deemaRefundReference, deemaStatus } from "../../payment-deema/service"
-import { KlickPayClient, klickPayStatus, verifyKlickPaySignature } from "../../payment-klickpay/client"
+import { KlickPayClient, klickPayReference, klickPayStatus, verifyKlickPaySignature } from "../../payment-klickpay/client"
 import { talyPhone, talyStatus } from "../../payment-taly/service"
 import {
   Checkout,
@@ -129,6 +129,22 @@ describe("KlickPay", () => {
     expect(klickPayStatus({ event: "payment.declined" })).toBe("failed")
     expect(klickPayStatus({ status: "pending" })).toBe("pending")
     expect(klickPayStatus(undefined)).toBe("pending")
+  })
+
+  it("keeps references within each method's limit", () => {
+    const session = "payses_01JABCDEFGHJKMNPQRSTVWXYZ0"
+    expect(klickPayReference("knet", `${session}.mabc1234`)).toBe(`${session}.mabc1234`)
+    const first = klickPayReference("google-pay", session)
+    const second = klickPayReference("google-pay", `${session}.mabc1234`)
+    expect(first).toBe("GHJKMNPQRSTVWXYZ0".slice(-16))
+    expect(second).toBe(`${first}-mabc1234`)
+    expect(Buffer.byteLength(second)).toBeLessThanOrEqual(25)
+  })
+
+  it("refuses Google Pay totals it cannot charge exactly", async () => {
+    const client = new KlickPayClient("https://kpay.test", "id", "secret")
+    const input = { reference: "payses_1", amount: 10.005, name: "a", email: "a@b.kw", phone: "1", successUrl: "", errorUrl: "", items: [] }
+    await expect(client.createPayment("google-pay", input)).rejects.toThrow("another payment method")
   })
 
   it("finds the access token wherever the API puts it", () => {
