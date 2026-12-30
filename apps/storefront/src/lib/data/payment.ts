@@ -14,8 +14,10 @@ export const listCartPaymentMethods = async (regionId: string) => {
     ...(await getAuthHeaders()),
   }
 
+  // Gateways are switched on and off in the admin, so the list must expire.
   const next = {
     ...(await getCacheOptions("payment_providers")),
+    revalidate: 30,
   }
 
   return sdk.client
