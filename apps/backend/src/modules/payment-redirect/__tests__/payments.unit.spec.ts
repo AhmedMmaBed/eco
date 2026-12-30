@@ -131,11 +131,10 @@ describe("KlickPay", () => {
     expect(klickPayStatus(undefined)).toBe("pending")
   })
 
-  it("keeps references within each method's limit", () => {
+  it("keeps references within KlickPay's 25 characters", () => {
     const session = "payses_01JABCDEFGHJKMNPQRSTVWXYZ0"
-    expect(klickPayReference("knet", `${session}.mabc1234`)).toBe(`${session}.mabc1234`)
-    const first = klickPayReference("google-pay", session)
-    const second = klickPayReference("google-pay", `${session}.mabc1234`)
+    const first = klickPayReference(session)
+    const second = klickPayReference(`${session}.mabc1234`)
     expect(first).toBe("GHJKMNPQRSTVWXYZ0".slice(-16))
     expect(second).toBe(`${first}-mabc1234`)
     expect(Buffer.byteLength(second)).toBeLessThanOrEqual(25)

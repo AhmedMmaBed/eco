@@ -21,14 +21,12 @@ type Envelope<T> = {
 }
 
 /**
- * Google Pay refuses references over 25 bytes and every other method over 50.
+ * KlickPay refuses references over 25 characters. Its docs say 50 for every
+ * method but Google Pay; the live API answers REFERENCE_TOO_LONG for all.
  * "payses_<26 chars>.<attempt>" is shortened to the id's random part plus the
  * attempt; the payment is found again by KlickPay's payment_id.
  */
-export function klickPayReference(method: KlickPayMethod, reference: string) {
-  if (method !== "google-pay") {
-    return reference.slice(0, 50)
-  }
+export function klickPayReference(reference: string) {
   const [session, attempt] = reference.split(".")
   return (attempt ? `${session.slice(-16)}-${attempt}` : session.slice(-16)).slice(0, 25)
 }
@@ -141,7 +139,7 @@ export class KlickPayClient {
       client_name: input.name,
       client_email: input.email,
       client_phone: input.phone,
-      transction_reference: klickPayReference(method, input.reference),
+      transction_reference: klickPayReference(input.reference),
       transction_amount: Number(total),
       success_page: input.successUrl,
       error_page: input.errorUrl,

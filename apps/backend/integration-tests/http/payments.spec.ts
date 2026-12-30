@@ -36,6 +36,10 @@ const server = http.createServer((req, res) => {
       return send({ success: true, code: "WEBHOOK_CONFIG_SAVED", data: {} })
     }
     if (req.url === "/v3/payments/knet") {
+      if (String(body.transction_reference).length > 25) {
+        res.statusCode = 422
+        return send({ success: false, code: "REFERENCE_TOO_LONG" })
+      }
       gateway.links.push(body)
       return send({
         success: true,
@@ -190,7 +194,7 @@ medusaIntegrationTestRunner({
     it("sends the customer to KNET and places the order once KlickPay confirms payment", async () => {
       const session = await startKnet()
       expect(session.data.redirect_url).toBe("https://kpay.test/pay")
-      expect(gateway.links[0]).toMatchObject({ transction_amount: 27.4, transction_reference: session.id, source: "web_app" })
+      expect(gateway.links[0]).toMatchObject({ transction_amount: 27.4, transction_reference: session.id.slice(-16), source: "web_app" })
       expect(gateway.links[0].success_page).toContain("result=success")
 
       // The customer comes back before paying: no order.
