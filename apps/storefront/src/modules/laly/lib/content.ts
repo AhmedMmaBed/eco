@@ -17,5 +17,18 @@ export const CATEGORY_ICONS: Record<string, IconName> = {
   monitors: "projector",
 }
 
+// Names shown in the footer for each payment provider that is switched on.
+const PAYMENT_BADGES: Record<string, string[]> = {
+  pp_klickpay_knet: ["KNET"],
+  pp_klickpay_card: ["Visa", "Mastercard"],
+  pp_klickpay_apple_pay: ["Apple Pay"],
+  pp_klickpay_google_pay: ["Google Pay"],
+  pp_klickpay_samsung_pay: ["Samsung Pay"],
+  pp_taly_taly: ["Taly"],
+  pp_deema_deema: ["Deema"],
+}
 
-export const PAYMENT_METHODS = ["KNET", "Visa", "Mastercard", "Apple Pay"]
+export const paymentBadges = (providerIds: string[]) =>
+  Object.entries(PAYMENT_BADGES)
+    .filter(([id]) => providerIds.includes(id))
+    .flatMap(([, names]) => names)

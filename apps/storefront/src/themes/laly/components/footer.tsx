@@ -7,7 +7,9 @@ import { getStoreContent } from "@lib/data/content"
 import { localize, whatsappLink } from "@lib/util/localize"
 import { getLocale, getT } from "@i18n/server"
 import { categoryName } from "@lib/util/category-name"
-import { PAYMENT_METHODS } from "@modules/laly/lib/content"
+import { listCartPaymentMethods } from "@lib/data/payment"
+import { getRegion } from "@lib/data/regions"
+import { paymentBadges } from "@modules/laly/lib/content"
 
 const CARE_LINKS = [
   { href: "/track-order", label: "layout.track_order" },
@@ -18,12 +20,20 @@ const CARE_LINKS = [
 const CARE_PAGES = ["faq", "shipping-policy", "return-policy", "warranty", "about"]
 const LEGAL_PAGES = ["privacy-policy", "terms"]
 
+// Only what checkout really offers now, as switched on in the admin.
+const activePaymentBadges = async () => {
+  const region = await getRegion(process.env.NEXT_PUBLIC_DEFAULT_REGION || "kw").catch(() => null)
+  const providers = region ? await listCartPaymentMethods(region.id) : null
+  return paymentBadges((providers ?? []).map((p) => p.id))
+}
+
 export default async function Footer() {
-  const [categories, { settings, pages = [] }, t, locale] = await Promise.all([
+  const [categories, { settings, pages = [] }, t, locale, badges] = await Promise.all([
     listCategories().catch(() => []),
     getStoreContent(),
     getT(),
     getLocale(),
+    activePaymentBadges(),
   ])
   const address = localize(settings, "address", locale)
   const whatsapp = whatsappLink(settings.whatsapp)
@@ -48,17 +58,19 @@ export default async function Footer() {
           <p className="mt-4 text-[13.5px] leading-7 max-w-sm">
             {t("layout.store_description")}
           </p>
-          <ul className="mt-5 flex flex-wrap gap-2" aria-label={t("layout.payment_methods")}>
-            {PAYMENT_METHODS.map((m) => (
-              <li
-                key={m}
-                dir="ltr"
-                className="font-latin text-[11.5px] font-bold text-laly-deep bg-white rounded-md px-3 py-1.5"
-              >
-                {m}
-              </li>
-            ))}
-          </ul>
+          {badges.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2" aria-label={t("layout.payment_methods")}>
+              {badges.map((m) => (
+                <li
+                  key={m}
+                  dir="ltr"
+                  className="font-latin text-[11.5px] font-bold text-laly-deep bg-white rounded-md px-3 py-1.5"
+                >
+                  {m}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div>
