@@ -1,6 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 
-import { createAiProduct } from "../../../../workflows/ai-product/create"
+import { createAiProduct } from "../../../../workflows/ai-product/save-product"
 import { CreateAiProductType } from "../validators"
 
 export async function POST(req: MedusaRequest<CreateAiProductType>, res: MedusaResponse) {

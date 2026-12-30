@@ -28,6 +28,7 @@ Switching provider starts a new conversation, because the two keep history in di
 | `whatsapp_inbox` | read |
 | `set_price` (one variant), `adjust_prices` (percent over many products, rounded) | proposal |
 | `update_product` (title, subtitle, description, published/draft) | proposal |
+| `create_product` (names, price, category, brand, SKU, copy; saved as a draft without photos or stock) | proposal |
 
 A proposal becomes a card with **تنفيذ / تجاهل**. The card's summary shows old → new values read from the store at
 the time of the proposal. Pressing تنفيذ sends the action to `POST /admin/assistant/execute`, which:

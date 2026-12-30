@@ -5,9 +5,12 @@ import { z } from "@medusajs/framework/zod"
 import { ContainerRegistrationKeys, MedusaError } from "@medusajs/framework/utils"
 import { updateProductsWorkflow, updateProductVariantsWorkflow } from "@medusajs/medusa/core-flows"
 
+import { CATALOG_MODULE } from "../../modules/catalog"
+import CatalogModuleService from "../../modules/catalog/service"
 import { settingsKey } from "../../modules/integrations/store"
 import { WHATSAPP_MODULE } from "../../modules/whatsapp"
 import WhatsAppModuleService from "../../modules/whatsapp/service"
+import { createAiProduct, freeHandle, slugify } from "../ai-product/save-product"
 
 // Tools of the admin assistant. Read tools run at once. Write tools only
 // prepare a signed action that the admin must confirm in the UI; nothing in
@@ -106,6 +109,18 @@ const schemas = {
     description: z.string().trim().max(5000).optional(),
     status: z.enum(["published", "draft"]).optional().describe("draft hides the product from the store"),
   }),
+  create_product: z.object({
+    title_ar: z.string().trim().min(2).max(200).describe("Type + brand + model"),
+    title_en: z.string().trim().min(2).max(300),
+    price_kwd: z.number().positive().max(100_000).describe("Only a price the staff member gave"),
+    category: z.string().trim().min(1).max(100).describe("Category name or handle; a wrong one returns the list"),
+    brand: z.string().trim().max(80).optional(),
+    sku: z.string().trim().max(80).optional().describe("Model number / SKU"),
+    subtitle_ar: z.string().trim().max(300).optional(),
+    subtitle_en: z.string().trim().max(300).optional(),
+    description_ar: z.string().trim().max(5000).optional(),
+    description_en: z.string().trim().max(5000).optional(),
+  }),
 }
 
 export type ToolName = keyof typeof schemas
@@ -123,9 +138,11 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     "Propose raising or lowering the KWD price of every variant of several products by a percentage. Does not apply it: the admin confirms in the panel.",
   update_product:
     "Propose changing a product's title, subtitle, description or published/draft status. Only the passed fields change. Does not apply it: the admin confirms in the panel.",
+  create_product:
+    "Propose a new product, saved as a hidden draft without photos. Does not save it: the admin confirms in the panel. Search first so it is not a duplicate.",
 }
 
-export const WRITE_TOOLS = new Set<ToolName>(["set_price", "adjust_prices", "update_product"])
+export const WRITE_TOOLS = new Set<ToolName>(["set_price", "adjust_prices", "update_product", "create_product"])
 
 export const assistantTools = (Object.keys(schemas) as ToolName[]).map((name) => {
   const { $schema: _ignored, ...input_schema } = z.toJSONSchema(schemas[name], { io: "input" }) as Record<string, unknown>
@@ -261,6 +278,55 @@ export function verifyAction(a: { tool: string; input: unknown; summary: string;
 
 const roundTo = (n: number, step: number) => Number((Math.round(n / step) * step).toFixed(3))
 
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
+/** Resolves the category and brand of a new product and refuses duplicates. */
+async function proposeProduct(container: MedusaContainer, raw: unknown) {
+  const i = schemas.create_product.parse(raw)
+  const query = queryOf(container)
+  const [{ data }, brands] = await Promise.all([
+    query.graph({ entity: "product_category", fields: ["id", "name", "handle"], pagination: { take: 400 } }),
+    container.resolve<CatalogModuleService>(CATALOG_MODULE).listBrands({}, { take: 500 }),
+  ])
+  const categories = data as { id: string; name: string; handle: string }[]
+  const category = categories.find((c) => same(c.handle, i.category) || same(c.name, i.category))
+  if (!category) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `No category "${i.category}". Use one of: ${categories.map((c) => `${c.handle} (${c.name})`).join(", ")}`
+    )
+  }
+  const brand = i.brand ? brands.find((b) => same(b.name, i.brand!)) : undefined
+  if (i.brand && !brand) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      `No brand "${i.brand}". Known brands: ${brands.map((b) => b.name).join(", ")}. Leave brand out if none fits.`
+    )
+  }
+  if (i.sku) {
+    const { data: used } = await query.graph({ entity: "product_variant", fields: ["id", "product.id", "product.title"], filters: { sku: i.sku } })
+    const p = (used[0] as { product?: { id: string; title: string } } | undefined)?.product
+    if (used.length) throw new MedusaError(MedusaError.Types.INVALID_DATA, `SKU ${i.sku} is already used by "${p?.title}" (${p?.id}).`)
+  }
+  const { category: _c, brand: _b, price_kwd, ...fields } = i
+  const price = Number(price_kwd.toFixed(3))
+  const handle = await freeHandle(query, slugify(i.title_en) || slugify(i.sku ?? "") || `product-${Date.now()}`)
+  return {
+    input: { ...fields, handle, price_kwd: price, category_id: category.id, brand_id: brand?.id ?? null },
+    summary: [
+      `منتج جديد (مسودة مخفية): ${i.title_ar}`,
+      `• بالإنجليزي: ${i.title_en}`,
+      `• السعر: ${kwd(price)}`,
+      `• القسم: ${category.name}`,
+      ...(brand ? [`• الماركة: ${brand.name}`] : []),
+      ...(i.sku ? [`• الموديل/SKU: ${i.sku}`] : []),
+      ...(i.subtitle_ar ? [`• العنوان الفرعي: ${i.subtitle_ar}`] : []),
+      ...(i.description_ar ? [`• الوصف: ${i.description_ar}`] : []),
+      "• من غير صور ولا كمية: ضيفهم من صفحة المنتج قبل النشر.",
+    ].join("\n"),
+  }
+}
+
 /** Checks a proposed change against current data and describes it. */
 async function propose(container: MedusaContainer, name: ToolName, raw: unknown): Promise<Action> {
   let input: Record<string, unknown>
@@ -290,6 +356,8 @@ async function propose(container: MedusaContainer, name: ToolName, raw: unknown)
       ...changes.slice(0, 15).map((c) => `• ${c.label}: ${kwd(c.from)} ← ${kwd(c.to)}`),
       ...(changes.length > 15 ? [`• و${changes.length - 15} صنف آخر`] : []),
     ].join("\n")
+  } else if (name === "create_product") {
+    ;({ input, summary } = await proposeProduct(container, raw))
   } else {
     const i = schemas.update_product.parse(raw)
     const p = await findProduct(container, i.product_id)
@@ -310,7 +378,7 @@ async function propose(container: MedusaContainer, name: ToolName, raw: unknown)
 }
 
 /** Applies a confirmed action through Medusa's own workflows. */
-export async function executeAction(container: MedusaContainer, action: Action): Promise<string> {
+export async function executeAction(container: MedusaContainer, action: Action): Promise<{ result: string; product_id?: string }> {
   if (!verifyAction(action)) throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "This action was changed or is not allowed.")
   if (!(Date.parse(action.expires_at) > Date.now())) {
     throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "الاقتراح ده انتهت صلاحيته (30 دقيقة). اطلبه تاني من المساعد.")
@@ -354,11 +422,45 @@ export async function executeAction(container: MedusaContainer, action: Action):
   if (action.tool === "set_price") {
     const i = action.input as { variant_id: string; price_kwd: number; expected_kwd: number | null }
     await setPrices([i])
-    return "تم تعديل السعر."
+    return { result: "تم تعديل السعر." }
   }
   if (action.tool === "adjust_prices") {
     const n = await setPrices((action.input as { changes: { variant_id: string; price_kwd: number; expected_kwd: number | null }[] }).changes)
-    return `تم تعديل أسعار ${n} صنف.`
+    return { result: `تم تعديل أسعار ${n} صنف.` }
+  }
+  if (action.tool === "create_product") {
+    const { handle, price_kwd, category_id, brand_id, sku, ...content } = action.input as {
+      handle: string
+      price_kwd: number
+      category_id: string
+      brand_id: string | null
+      sku?: string
+      title_ar: string
+      title_en: string
+      subtitle_ar?: string
+      subtitle_en?: string
+      description_ar?: string
+      description_en?: string
+    }
+    // The handle was free when proposed: if it is taken now, this was applied already.
+    const { data } = await queryOf(container).graph({ entity: "product", fields: ["id"], filters: { handle } })
+    if (data.length) {
+      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "المنتج ده اتضاف قبل كده. ما اتعملش نسخة تانية.")
+    }
+    const product = await createAiProduct(container, {
+      handle,
+      status: "draft",
+      category_id,
+      brand_id,
+      addon_group_ids: [],
+      price_kwd,
+      sku,
+      variants: null,
+      images: [],
+      content: { ...content, mpn: sku ?? null },
+      specs: {},
+    })
+    return { result: "المنتج اتحفظ كمسودة. ضيف الصور وانشره.", product_id: product.id }
   }
   const { product_id, expected, ...update } = action.input as { product_id: string; expected: Record<string, unknown> } & Record<string, string>
   const now = (await findProduct(container, product_id)) as unknown as Record<string, unknown>
@@ -370,7 +472,7 @@ export async function executeAction(container: MedusaContainer, action: Action):
     )
   }
   await updateProductsWorkflow(container).run({ input: { selector: { id: product_id }, update } })
-  return "تم تعديل المنتج."
+  return { result: "تم تعديل المنتج.", product_id }
 }
 
 /** Runs one tool call from the model: a read result, or a proposal. */

@@ -3,6 +3,7 @@ import { Sparkles } from "@medusajs/icons"
 import { Button, Container, Heading, Text, Textarea, toast } from "@medusajs/ui"
 import { useMutation } from "@tanstack/react-query"
 import { useEffect, useRef, useState } from "react"
+import { Link } from "react-router-dom"
 
 import { AiUsagePanel } from "../../components/ai/usage-panel"
 import { sdk } from "../../lib/sdk"
@@ -12,13 +13,14 @@ type ApiMessage = Record<string, unknown>
 type Entry =
   | { kind: "user"; text: string }
   | { kind: "assistant"; text: string }
-  | { kind: "action"; action: Action; state: "pending" | "done" | "dismissed" | "failed"; result?: string }
+  | { kind: "action"; action: Action; state: "pending" | "done" | "dismissed" | "failed"; result?: string; productId?: string }
 
 const STORAGE = "laly-assistant-v1"
 const EXAMPLES = [
   "إيه أكتر 5 منتجات اتباعت الشهر ده؟",
   "زوّد أسعار كل راوترات TP-Link بنسبة 5%",
   "خلي سعر Tapo C200 بـ 12.900",
+  "ضيف منتج جديد",
   "فيه طلبات لسه ما اتشحنتش؟",
 ]
 
@@ -80,10 +82,15 @@ const AssistantPage = () => {
 
   const execute = useMutation({
     mutationFn: (action: Action) =>
-      sdk.client.fetch<{ result: string }>("/admin/assistant/execute", { method: "POST", body: { action } }),
-    onSuccess: ({ result }, action) => {
+      sdk.client.fetch<{ result: string; product_id?: string }>("/admin/assistant/execute", { method: "POST", body: { action } }),
+    onSuccess: ({ result, product_id }, action) => {
       toast.success(result)
-      setAction(action.signature, { state: "done", result }, `(تم التنفيذ: ${action.summary.split("\n")[0]})`)
+      // The id lets the next message ("انشره") refer to the product.
+      setAction(
+        action.signature,
+        { state: "done", result, productId: product_id },
+        `(تم التنفيذ: ${action.summary.split("\n")[0]}${product_id ? ` [${product_id}]` : ""})`
+      )
     },
     onError: (e: Error, action) => setAction(action.signature, { state: "failed", result: e.message }),
   })
@@ -100,7 +107,7 @@ const AssistantPage = () => {
         <div>
           <Heading level="h1">المساعد الذكي</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            اسأل عن المنتجات والطلبات والمبيعات، أو اطلب تعديل أسعار ومنتجات. أي تعديل بيظهر كزرار، ومش بيتنفذ غير لما تضغط
+            اسأل عن المنتجات والطلبات والمبيعات، أو اطلب تعديل أسعار ومنتجات أو إضافة منتج جديد. أي تعديل بيظهر كزرار، ومش بيتنفذ غير لما تضغط
             "تنفيذ".
           </Text>
         </div>
@@ -154,6 +161,11 @@ const AssistantPage = () => {
                     <Text size="xsmall" className={e.state === "failed" ? "text-ui-fg-error" : "text-ui-fg-muted"}>
                       {e.state === "done" ? `تم: ${e.result}` : e.state === "dismissed" ? "اتلغى" : `فشل: ${e.result}`}
                     </Text>
+                  )}
+                  {e.productId && (
+                    <Button size="small" variant="secondary" asChild>
+                      <Link to={`/products/${e.productId}`}>افتح المنتج</Link>
+                    </Button>
                   )}
                 </div>
               </div>

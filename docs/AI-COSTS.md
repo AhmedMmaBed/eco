@@ -57,6 +57,9 @@ request), which every request needs. They are the identical start of every reque
 automatically. Whether and how much OpenRouter's DeepSeek caches them shows in `cached_tokens` in the usage table
 after deployment; the scripted test cannot measure it.
 
+**Adding `create_product` (2026-12-30):** its definition and one instruction go with every request: the same 4
+questions send 79,745 characters (largest request 13,303, ≈ 19,939 tokens), +19%. Still −25% against the baseline.
+
 ## Phase 3: product drafts
 - **The page reader sends a focused text** (`focusedText` in `workflows/ai-product/source.ts`), at most 12,000
   characters, in this order:

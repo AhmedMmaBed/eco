@@ -7,6 +7,7 @@ import { SpecAttribute, validateSpecs } from "../../modules/catalog/specs"
 import { attributesByCategory } from "../catalog/steps/product-attributes"
 import { newRunId } from "../ai/usage"
 import { aiText, parseJsonObject } from "./ai"
+import { slugify } from "./save-product"
 import { fetchPage } from "./source"
 import { storeDescription, storeName } from "../../lib/store-identity"
 
@@ -73,13 +74,6 @@ const OUTPUT = `{
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "")
 const strList = (v: unknown, maxItems: number, max: number) =>
   Array.isArray(v) ? v.map((x) => str(x, max)).filter(Boolean).slice(0, maxItems) : []
-export const slugify = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
 
 export async function draftProduct(container: MedusaContainer, input: DraftInput) {
   const query = container.resolve(ContainerRegistrationKeys.QUERY) as unknown as Query
