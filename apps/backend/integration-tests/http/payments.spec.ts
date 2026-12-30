@@ -13,6 +13,7 @@ const gateway = {
   paidAmount: "0",
   links: [] as Record<string, unknown>[],
   refunds: [] as unknown[],
+  webhook: null as Record<string, unknown> | null,
 }
 const server = http.createServer((req, res) => {
   let raw = ""
@@ -29,6 +30,10 @@ const server = http.createServer((req, res) => {
     if (req.headers.authorization !== "Bearer tok") {
       res.statusCode = 401
       return send({ success: false })
+    }
+    if (req.url === "/v3/webhooks/config") {
+      gateway.webhook = body
+      return send({ success: true, code: "WEBHOOK_CONFIG_SAVED", data: {} })
     }
     if (req.url === "/v3/payments/knet") {
       gateway.links.push(body)
@@ -274,6 +279,19 @@ medusaIntegrationTestRunner({
       }
       expect(orders).toHaveLength(1)
       expect(orders[0].payment_status).toBe("captured")
+    })
+
+    it("registers its webhook with KlickPay and keeps the signing secret", async () => {
+      const { data } = await api.post("/admin/klickpay/webhook", {}, adminHeaders)
+      expect(data.url).toMatch(/\/hooks\/payment\/klickpay_knet$/)
+      expect(gateway.webhook).toMatchObject({ webhook_url: data.url, secret_key: "whsec", is_active: 1 })
+      expect(gateway.webhook?.events).toContain("payment.success")
+      expect(JSON.stringify(data)).not.toContain("whsec")
+      const { data: list } = await api.get("/admin/integrations", adminHeaders)
+      const klickpay = list.integrations.find((i: { key: string }) => i.key === "klickpay")
+      expect(klickpay.active).toBe(true)
+      expect(klickpay.fields.find((f: { key: string }) => f.key === "webhook_secret").source).toBe("admin")
+      await expect(api.post("/admin/klickpay/webhook", {})).rejects.toMatchObject({ response: { status: 401 } })
     })
 
     it("ignores webhooks without a valid KlickPay signature", async () => {

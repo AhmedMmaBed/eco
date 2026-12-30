@@ -56,7 +56,7 @@
 - **كارت الاختبار:** اختار "Knet Test Card [KNET1]"، والرقم `888888` + `0000000001`، وتاريخ الانتهاء 09/2030، والـ PIN `0000`.
 - **التوقيع:** HMAC-SHA256 على الـ body الخام بالـ webhook secret، مع رفض أي طلب أقدم من 5 دقايق.
 - **ربط الـ Webhook بالطلب:** أحداث الدفع فيها `payment_id` بس، من غير `client_reference`، فالكود بيلاقي جلسة الدفع بالـ `payment_id`.
-- **إعداد الـ Webhook:** `POST /webhooks/config` بـ Bearer token، والـ body: `webhook_url` و`secret_key` و`events` (قايمة مش فاضية) و`is_active: 1`. الـ `secret_key` هو نفس قيمة `KLICKPAY_WEBHOOK_SECRET`.
+- **إعداد الـ Webhook:** من الأدمن بزرار "ضبط الـ Webhook تلقائياً" (لوحة KlickPay مفيهاش صفحة ليه). بيستخدم `POST /webhooks/config` بـ Bearer token، والـ body: `webhook_url` و`secret_key` و`events` (قايمة مش فاضية) و`is_active: 1`. الـ `secret_key` هو نفس قيمة `KLICKPAY_WEBHOOK_SECRET`.
 - **Google Pay:** المرجع أقصاه 25 بايت (باقي الطرق 50)، فبيتبعت مختصر. والمبلغ بخانتين عشريتين بس، فالإجمالي اللي فيه فلس مفرد (زي 10.005) بيترفض قبل الدفع.
 - **الاسترجاع:** لو رصيد محفظة التاجر عند KlickPay مش كفاية، الاسترجاع **بيتأجل** (`pending_collection`) لحد ما تشحن المحفظة، وبيتسجل في لوج الـ provider.
 

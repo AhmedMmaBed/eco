@@ -38,6 +38,29 @@ const METHODS: KlickPayMethod[] = ["knet", "mpgs", "apple-pay", "google-pay", "s
 // so they share one access token.
 const clients = new Map<string, KlickPayClient>()
 
+type Connection = Pick<KlickPayOptions, "accessToken" | "clientId" | "clientSecret" | "webhookSecret" | "baseUrl">
+
+/** Connection options from the values saved in the admin (or the environment). */
+export const klickPaySettings = (values: IntegrationValues): Connection => ({
+  accessToken: values.access_token as string | undefined,
+  clientId: values.client_id as string | undefined,
+  clientSecret: values.client_secret as string | undefined,
+  webhookSecret: values.webhook_secret as string | undefined,
+  baseUrl: values.base_url as string | undefined,
+})
+
+export function klickPayClient({ baseUrl, accessToken, clientId = "", clientSecret = "" }: Connection): KlickPayClient {
+  if (!accessToken && (!clientId || !clientSecret)) {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "KlickPay is not configured")
+  }
+  const base = (baseUrl || KLICKPAY_STAGING_URL).replace(/\/$/, "")
+  const key = `${base}|${accessToken ?? ""}|${clientId}|${clientSecret}`
+  if (!clients.has(key)) {
+    clients.set(key, new KlickPayClient(base, clientId, clientSecret, accessToken))
+  }
+  return clients.get(key)!
+}
+
 /**
  * KNET, cards (MPGS) and wallets through KlickPay. One class, registered once
  * per method in medusa-config (pp_klickpay_knet, pp_klickpay_card, ...).
@@ -59,13 +82,7 @@ class KlickPayProviderService extends RedirectPaymentProvider<KlickPayOptions> {
   }
 
   protected fromSettings(values: IntegrationValues): Partial<KlickPayOptions> {
-    return {
-      accessToken: values.access_token as string | undefined,
-      clientId: values.client_id as string | undefined,
-      clientSecret: values.client_secret as string | undefined,
-      webhookSecret: values.webhook_secret as string | undefined,
-      baseUrl: values.base_url as string | undefined,
-    }
+    return klickPaySettings(values)
   }
 
   // Each method can be switched off on its own in the admin.
@@ -75,16 +92,7 @@ class KlickPayProviderService extends RedirectPaymentProvider<KlickPayOptions> {
   }
 
   private async client(): Promise<KlickPayClient> {
-    const { baseUrl, accessToken, clientId = "", clientSecret = "" } = await this.opts()
-    if (!accessToken && (!clientId || !clientSecret)) {
-      throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "KlickPay is not configured")
-    }
-    const base = (baseUrl || KLICKPAY_STAGING_URL).replace(/\/$/, "")
-    const key = `${base}|${accessToken ?? ""}|${clientId}|${clientSecret}`
-    if (!clients.has(key)) {
-      clients.set(key, new KlickPayClient(base, clientId, clientSecret, accessToken))
-    }
-    return clients.get(key)!
+    return klickPayClient(await this.opts())
   }
 
   protected async createCheckout(input: CheckoutRequest): Promise<Checkout> {

@@ -33,6 +33,17 @@ export function klickPayReference(method: KlickPayMethod, reference: string) {
   return (attempt ? `${session.slice(-16)}-${attempt}` : session.slice(-16)).slice(0, 25)
 }
 
+export const KLICKPAY_WEBHOOK_EVENTS = [
+  "payment.success",
+  "payment.declined",
+  "payment.failed",
+  "payment.voided",
+  "refund.success",
+  "refund.failed",
+  "refund.pending_balance",
+  "refund.under_review",
+]
+
 export type PaymentLink = { payment_id: string; payment_url: string; amount?: string; payment_method?: string }
 export type PaymentStatus = {
   event?: string
@@ -161,6 +172,15 @@ export class KlickPayClient {
 
   async status(paymentId: string): Promise<Envelope<PaymentStatus>> {
     return this.call<PaymentStatus>("/payments/status", { payment_id: paymentId })
+  }
+
+  async configureWebhook(url: string, secret: string): Promise<Envelope<{ secret_key?: unknown }>> {
+    return this.call("/webhooks/config", {
+      webhook_url: url,
+      secret_key: secret,
+      events: KLICKPAY_WEBHOOK_EVENTS,
+      is_active: 1,
+    })
   }
 
   async refund(paymentId: string, amount: number | null): Promise<Envelope<Record<string, unknown>>> {

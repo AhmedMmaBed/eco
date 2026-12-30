@@ -139,6 +139,30 @@ function WhatsappTools({ active }: { active: boolean }) {
   )
 }
 
+// KlickPay only: its dashboard has no webhook page, so the store registers it.
+function KlickPayTools({ ready }: { ready: boolean }) {
+  const queryClient = useQueryClient()
+  const webhook = useMutation({
+    mutationFn: () => sdk.client.fetch<{ url: string; staging: boolean }>("/admin/klickpay/webhook", { method: "POST" }),
+    onSuccess: ({ staging }) => {
+      if (staging) toast.warning("المفاتيح شغالة والـ Webhook اتضبط، بس على بيئة التجربة. حط رابط الإنتاج قبل التفعيل")
+      else toast.success("المفاتيح شغالة والـ Webhook اتضبط على بيئة الإنتاج")
+      queryClient.invalidateQueries({ queryKey: ["integrations"] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-md border border-ui-border-base p-3">
+      <Text size="small" className="text-ui-fg-subtle">
+        بعد حفظ المفاتيح ورابط الـ API: الزرار ده بيتأكد إن المفاتيح شغالة، وبيسجّل رابط الـ Webhook عند KlickPay.
+      </Text>
+      <Button size="small" variant="secondary" disabled={!ready} isLoading={webhook.isPending} onClick={() => webhook.mutate()}>
+        ضبط الـ Webhook تلقائياً
+      </Button>
+    </div>
+  )
+}
+
 function IntegrationCard({ item, urls }: { item: Integration; urls: Record<string, string> }) {
   const queryClient = useQueryClient()
   const [enabled, setEnabled] = useState(item.enabled)
@@ -262,6 +286,7 @@ function IntegrationCard({ item, urls }: { item: Integration; urls: Record<strin
         })}
       </div>
 
+      {item.key === "klickpay" && <KlickPayTools ready={item.missing.length === 0 && !dirty} />}
       {item.key === "whatsapp" && <WhatsappTools active={item.active} />}
 
       {(PROVIDER_URLS[item.key] ?? []).map((u) => (

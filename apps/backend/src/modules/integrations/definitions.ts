@@ -131,7 +131,7 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
         label: "Webhook secret_key",
         type: "secret",
         env: "KLICKPAY_WEBHOOK_SECRET",
-        help: "نفس القيمة اللي في إعدادات الـ Webhook عند KlickPay.",
+        help: "سيبه فاضي: بيتعمل لوحده لما تضغط «ضبط الـ Webhook تلقائياً».",
       },
       {
         key: "methods",
