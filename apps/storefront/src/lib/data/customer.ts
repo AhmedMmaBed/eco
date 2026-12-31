@@ -233,6 +233,38 @@ async function completeLogin(
   return { state: "success" }
 }
 
+export type PasswordState = { state: "done" } | { state: "error"; code: "mismatch" | "short" | "link" | "failed" } | null
+
+const MIN_PASSWORD = 8
+
+// Asks for a reset link. The answer never says whether the account exists.
+export async function requestPasswordReset(_state: PasswordState, formData: FormData): Promise<PasswordState> {
+  const email = String(formData.get("email") ?? "").trim()
+  try {
+    await sdk.auth.resetPassword("customer", "emailpass", { identifier: email })
+    return { state: "done" }
+  } catch {
+    return { state: "error", code: "failed" }
+  }
+}
+
+// Sets the new password with the token from the WhatsApp link.
+export async function setNewPassword(_state: PasswordState, formData: FormData): Promise<PasswordState> {
+  const password = String(formData.get("password") ?? "")
+  if (password.length < MIN_PASSWORD) {
+    return { state: "error", code: "short" }
+  }
+  if (password !== formData.get("confirm_password")) {
+    return { state: "error", code: "mismatch" }
+  }
+  try {
+    await sdk.auth.updateProvider("customer", "emailpass", { password }, String(formData.get("token") ?? ""))
+    return { state: "done" }
+  } catch (error) {
+    return { state: "error", code: (error as FetchError).status === 401 ? "link" : "failed" }
+  }
+}
+
 // Confirms a customer's email using the token from the verification link.
 //
 // The confirm route doesn't require authentication, so this works even when the

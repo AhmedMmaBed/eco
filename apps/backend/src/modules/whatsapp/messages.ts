@@ -76,6 +76,10 @@ export function orderText(o: OrderSummary) {
 export const otpText = (code: string) =>
   `رمز التحقق لطلبك من ${storeName("ar")}: *${code}*\nصالح لمدة 10 دقائق. لا تشاركه مع أي شخص.`
 
+/** The link opens the storefront's new-password page and works for 15 minutes. */
+export const resetPasswordText = (name: string | null, link: string) =>
+  `أهلاً${name ? ` ${name}` : ""}، وصلنا طلب لتغيير كلمة مرور حسابك في ${storeName("ar")}.\nلاختيار كلمة مرور جديدة افتح الرابط (صالح لمدة 15 دقيقة):\n${link}\n\nإذا لم تطلب ذلك فتجاهل الرسالة، ولا تشارك الرابط مع أي شخص.`
+
 export const confirmedText = (displayId: number | string) =>
   `تم تأكيد طلبك #${displayId} ✅ سنبلغك عند الشحن.`
 

@@ -6,6 +6,7 @@ import { ContainerRegistrationKeys, generateJwtToken, Modules } from "@medusajs/
 
 import { createOrderWorkflow } from "@medusajs/medusa/core-flows"
 
+import { resetRateLimits } from "../../src/api/utils/rate-limit"
 import { whatsappWebhookToken } from "../../src/workflows/whatsapp"
 import { remindAbandonedCarts } from "../../src/workflows/whatsapp/rich"
 
@@ -88,6 +89,67 @@ medusaIntegrationTestRunner({
         ? api.get(url, { ...store, validateStatus: () => true })
         : api.post(url, body, { ...store, validateStatus: () => true })
     const codeSent = () => sent.at(-1)!.text.match(/\d{6}/)![0]
+
+    describe("forgot password", () => {
+      const email = "sara@b.kw"
+      const signUp = async (phone: string | undefined) => {
+        const { data } = await api.post("/auth/customer/emailpass/register", { email, password: "old-pass-1" })
+        await api.post(
+          "/store/customers",
+          { email, first_name: "سارة", phone },
+          { headers: { ...store.headers, authorization: `Bearer ${data.token}` } }
+        )
+      }
+      const ask = (identifier: string) => call("post", "/auth/customer/emailpass/reset-password", { identifier })
+      const links = () => sent.filter((m) => m.text.includes("/reset-password?token="))
+      const until = async (done: () => boolean) => {
+        for (let i = 0; i < 50 && !done(); i++) await new Promise((r) => setTimeout(r, 100))
+      }
+      const login = (password: string) => call("post", "/auth/customer/emailpass", { email, password })
+
+      beforeEach(() => resetRateLimits())
+
+      it("sends a link to the account's phone that sets a new password", async () => {
+        await signUp("9895 3511")
+        expect((await ask(email)).status).toBe(201)
+        await until(() => links().length > 0)
+        expect(links()).toHaveLength(1)
+        expect(links()[0].number).toBe("96598953511")
+
+        const token = decodeURIComponent(links()[0].text.match(/token=(\S+)/)![1])
+        const update = (bearer: string) =>
+          api.post(
+            "/auth/customer/emailpass/update",
+            { password: "new-pass-2" },
+            { headers: { authorization: `Bearer ${bearer}` }, validateStatus: () => true }
+          )
+        expect((await update("not-a-token")).status).toBe(401)
+        expect((await login("old-pass-1")).status).toBe(200)
+        expect((await update(token)).status).toBe(200)
+        expect((await login("new-pass-2")).status).toBe(200)
+        expect((await login("old-pass-1")).status).toBe(401)
+
+        // Staff must not find the link in the inbox.
+        const { data } = await api.get("/admin/whatsapp/conversations", admin)
+        expect(JSON.stringify(data)).not.toContain("reset-password")
+      })
+
+      it("answers the same for an unknown address and an account without a phone", async () => {
+        await signUp(undefined)
+        expect((await ask("nobody@b.kw")).status).toBe(201)
+        expect((await ask(email)).status).toBe(201)
+        await new Promise((r) => setTimeout(r, 1500))
+        expect(links()).toHaveLength(0)
+      })
+
+      it("stops after three links an hour for one account", async () => {
+        await signUp("98953511")
+        for (let i = 0; i < 5; i++) await ask(email)
+        await until(() => links().length >= 3)
+        await new Promise((r) => setTimeout(r, 1000))
+        expect(links()).toHaveLength(3)
+      })
+    })
 
     it("makes a guest verify the shipping phone by WhatsApp before paying", async () => {
       const cartId = await guestCart()

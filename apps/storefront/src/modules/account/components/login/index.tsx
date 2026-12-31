@@ -55,6 +55,14 @@ const Login = ({ setCurrentView }: Props) => {
             data-testid="password-input"
           />
         </div>
+        <button
+          type="button"
+          onClick={() => setCurrentView(LOGIN_VIEW.FORGOT)}
+          className="mt-3 py-1 text-small-regular font-semibold text-laly-teal hover:text-laly-teal-d"
+          data-testid="forgot-password-button"
+        >
+          {t("account.forgot_password")}
+        </button>
         <ErrorMessage
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"

@@ -9,7 +9,7 @@ import IntegrationsModuleService from "../../modules/integrations/service"
 import { resolveIntegration, settingsKey } from "../../modules/integrations/store"
 import { paymentMethodName } from "../../modules/quickbooks/mapping"
 import { WHATSAPP_MODULE } from "../../modules/whatsapp"
-import { Button, EvolutionConfig } from "../../modules/whatsapp/client"
+import { Button, EvolutionConfig, sendText } from "../../modules/whatsapp/client"
 import {
   cancelRequestedText,
   confirmedText,
@@ -20,6 +20,7 @@ import {
   orderText,
   otpMatches,
   otpText,
+  resetPasswordText,
   parseReply,
   REPLY_CANCEL,
   REPLY_CONFIRM,
@@ -110,6 +111,30 @@ export async function sendWelcome(container: MedusaContainer, customerId: string
       { type: "url", text: "👤 حسابي", url: storefrontUrl("/account") },
     ],
   })
+  return true
+}
+
+// --- password reset ---------------------------------------------------------
+
+/**
+ * Sends the reset link to the phone saved on the account, never to one typed
+ * in the request. It skips the message log on purpose: staff who read the
+ * inbox must not see a link that opens a customer's account.
+ */
+export async function sendPasswordReset(container: MedusaContainer, email: string, token: string) {
+  const settings = await whatsappSettings(container)
+  if (!settings.active) return false
+  const query = container.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({
+    entity: "customer",
+    fields: ["id", "first_name", "phone"],
+    filters: { email: email.trim().toLowerCase(), has_account: true },
+  })
+  const customer = data[0] as { first_name?: string | null; phone?: string | null } | undefined
+  const phone = normalizePhone(customer?.phone)
+  if (!phone) return false
+  const link = storefrontUrl(`/reset-password?token=${encodeURIComponent(token)}`)
+  await sendText(settings.cfg, phone, resetPasswordText(customer?.first_name ?? null, link))
   return true
 }
 

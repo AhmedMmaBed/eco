@@ -163,6 +163,14 @@ export default defineMiddlewares({
         validateAndTransformBody(CreateInstallRequest),
       ],
     },
+    // Forgot password. The storefront server makes these calls, so all visitors
+    // may share one address: a loose limit here, a strict one per account in
+    // subscribers/password-reset.ts.
+    {
+      method: ["POST"],
+      matcher: "/auth/customer/emailpass/reset-password",
+      middlewares: [rateLimit("password-reset", 60, 15 * 60 * 1000)],
+    },
     // Guest order tracking and after-sales requests (see workflows/after-sales).
     {
       method: ["POST"],

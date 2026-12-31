@@ -56,3 +56,10 @@ duplicates are ignored by message id.
 
 Bulk campaigns are deliberately not built on Evolution: spreading marketing across several numbers does not prevent
 bans, and a ban takes the order and code messages down with it.
+
+## استرجاع كلمة المرور
+
+- العميل يضغط «نسيت كلمة المرور؟» في صفحة الدخول ويكتب بريده. لو الحساب موجود وعليه رقم هاتف، يوصله رابط على واتساب صالح 15 دقيقة يفتح `/reset-password`.
+- الرابط يتبعت للرقم المسجّل في الحساب بس، وما يتسجلش في صندوق الرسائل.
+- رد الصفحة واحد سواء الحساب موجود أو لأ. الحد 3 روابط في الساعة للحساب.
+- حساب من غير رقم، أو واتساب متوقف: مفيش رابط، والسبب يظهر في لوج السيرفر.
