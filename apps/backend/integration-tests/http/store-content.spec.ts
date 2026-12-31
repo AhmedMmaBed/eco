@@ -85,6 +85,9 @@ medusaIntegrationTestRunner({
         )
         expect(data.settings.whatsapp).toEqual("+965 5000 0000")
 
+        const two = await api.post("/admin/content/settings", { phone: "50000001, 50000002" }, adminHeaders)
+        expect(two.data.settings.phone).toEqual("50000001, 50000002")
+
         const bad = await api
           .post("/admin/content/settings", { whatsapp: "<script>" }, adminHeaders)
           .catch((e) => e.response)

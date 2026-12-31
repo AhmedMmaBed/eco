@@ -4,7 +4,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Icon from "@modules/laly/components/icon"
 import Logo from "./logo"
 import { getStoreContent } from "@lib/data/content"
-import { localize, whatsappLink } from "@lib/util/localize"
+import { contactNumbers, localize } from "@lib/util/localize"
 import { getLocale, getT } from "@i18n/server"
 import { categoryName } from "@lib/util/category-name"
 import { listCartPaymentMethods } from "@lib/data/payment"
@@ -36,7 +36,6 @@ export default async function Footer() {
     activePaymentBadges(),
   ])
   const address = localize(settings, "address", locale)
-  const whatsapp = whatsappLink(settings.whatsapp)
   const published = (slugs: string[]) =>
     slugs.flatMap((slug) => pages.filter((p) => p.slug === slug)).map((p) => ({ href: `/${p.slug}`, label: localize(p, "title", locale) }))
   const careLinks = [
@@ -106,30 +105,29 @@ export default async function Footer() {
         <div>
           <h3 className="text-white font-extrabold mb-4">{t("layout.contact_us")}</h3>
           <ul className="grid gap-3 text-[13.5px]">
-            {settings.phone && (
-              <li>
-                <a
-                  href={`tel:${settings.phone.replace(/\s/g, "")}`}
-                  className="flex items-center gap-2.5 hover:text-white"
-                >
-                  <Icon name="call" size={16} className="text-laly-sand" />
-                  <span dir="ltr">{settings.phone}</span>
-                </a>
+            {contactNumbers(settings).map((n) => (
+              <li key={n.number} className="flex items-center gap-4">
+                {n.tel ? (
+                  <a href={n.tel} className="flex items-center gap-2.5 hover:text-white">
+                    <Icon name="call" size={16} className="text-laly-sand" />
+                    <span dir="ltr">{n.number}</span>
+                  </a>
+                ) : (
+                  <span dir="ltr">{n.number}</span>
+                )}
+                {n.whatsapp && (
+                  <a
+                    href={n.whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 hover:text-white"
+                  >
+                    <Icon name="chat" size={16} className="text-laly-sand" />
+                    {t("layout.whatsapp")}
+                  </a>
+                )}
               </li>
-            )}
-            {whatsapp && (
-              <li>
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 hover:text-white"
-                >
-                  <Icon name="chat" size={16} className="text-laly-sand" />
-                  {t("layout.whatsapp")}
-                </a>
-              </li>
-            )}
+            ))}
             {settings.email && (
               <li>
                 <a

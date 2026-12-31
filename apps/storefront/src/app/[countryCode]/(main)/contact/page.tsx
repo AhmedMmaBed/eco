@@ -2,7 +2,7 @@ import { Metadata } from "next"
 
 import { getLocale, getT } from "@i18n/server"
 import { getStoreContent } from "@lib/data/content"
-import { localize, whatsappLink } from "@lib/util/localize"
+import { contactNumbers, localize } from "@lib/util/localize"
 import Icon, { type IconName } from "@modules/laly/components/icon"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,15 +18,9 @@ export default async function ContactPage() {
   const [{ settings }, t, locale] = await Promise.all([getStoreContent(), getT(), getLocale()])
   const address = localize(settings, "address", locale)
   const hours = localize(settings, "hours", locale)
-  const whatsapp = whatsappLink(settings.whatsapp)
+  const numbers = contactNumbers(settings)
 
   const rows: { icon: IconName; label: string; value: string; href?: string; ltr?: boolean }[] = [
-    whatsapp && settings.whatsapp
-      ? { icon: "chat" as IconName, label: t("pages.contact_whatsapp"), value: settings.whatsapp, href: whatsapp, ltr: true }
-      : null,
-    settings.phone
-      ? { icon: "call" as IconName, label: t("pages.contact_phone"), value: settings.phone, href: `tel:${settings.phone.replace(/\s/g, "")}`, ltr: true }
-      : null,
     settings.email
       ? { icon: "mail" as IconName, label: t("pages.contact_email"), value: settings.email, href: `mailto:${settings.email}`, ltr: true }
       : null,
@@ -39,6 +33,37 @@ export default async function ContactPage() {
       <h1 className="text-2xl small:text-[32px] font-extrabold">{t("pages.contact_title")}</h1>
       <p className="mt-2 text-laly-mut">{t("pages.contact_intro")}</p>
       <ul className="mt-8 grid gap-3">
+        {numbers.map((n) => (
+          <li
+            key={n.number}
+            className="flex flex-wrap items-center gap-3 bg-white border border-laly-line rounded-card p-4"
+          >
+            <span className="w-11 h-11 rounded-[13px] bg-laly-teal-soft text-laly-teal flex items-center justify-center shrink-0">
+              <Icon name="call" size={20} />
+            </span>
+            <span dir="ltr" className="font-bold text-lg tabular-nums me-auto">{n.number}</span>
+            {n.tel && (
+              <a
+                href={n.tel}
+                className="h-11 px-4 flex items-center gap-2 rounded-btn bg-laly-teal-soft text-laly-teal text-sm font-bold transition duration-200 ease-laly active:scale-95"
+              >
+                <Icon name="call" size={16} />
+                {t("pages.contact_phone")}
+              </a>
+            )}
+            {n.whatsapp && (
+              <a
+                href={n.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-11 px-4 flex items-center gap-2 rounded-btn bg-[#25D366] text-laly-ink text-sm font-bold transition duration-200 ease-laly active:scale-95"
+              >
+                <Icon name="chat" size={16} />
+                {t("pages.contact_whatsapp")}
+              </a>
+            )}
+          </li>
+        ))}
         {rows.map((r) => {
           const body = (
             <>

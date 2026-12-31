@@ -2,16 +2,17 @@ import { z } from "@medusajs/framework/zod"
 
 const optionalText = z.string().trim().max(500).nullish()
 
+// One number, or up to three separated by commas; the first is the main one.
+const phoneNumbers = z
+  .string()
+  .trim()
+  .regex(/^\+?[0-9 ]{6,20}([,،]\s*\+?[0-9 ]{6,20}){0,2}$/, "Phone numbers only: digits, with a comma between numbers")
+  .nullish()
+
 export const UpdateSiteSettings = z
   .object({
-    whatsapp: z
-      .string()
-      .regex(/^\+?[0-9 ]{6,20}$/, "Phone number digits only")
-      .nullish(),
-    phone: z
-      .string()
-      .regex(/^\+?[0-9 ]{6,20}$/, "Phone number digits only")
-      .nullish(),
+    whatsapp: phoneNumbers,
+    phone: phoneNumbers,
     email: z.string().email().nullish(),
     address_ar: optionalText,
     address_en: optionalText,

@@ -17,8 +17,8 @@ import { EntityListEditor, FieldDef } from "../../components/entity-list-editor"
 import { sdk } from "../../lib/sdk"
 
 const SETTINGS_FIELDS: FieldDef[] = [
-  { key: "whatsapp", label: "رقم الواتساب", dir: "ltr", hint: "مثال: +965 5000 0000. فارغ = إخفاء زر الواتساب" },
-  { key: "phone", label: "رقم الهاتف", dir: "ltr" },
+  { key: "whatsapp", label: "رقم الواتساب", dir: "ltr", hint: "مثال: +965 5000 0000. لأكثر من رقم افصل بفاصلة، وزر الواتساب يفتح الأول. فارغ = إخفاء الزر" },
+  { key: "phone", label: "رقم الهاتف", dir: "ltr", hint: "لأكثر من رقم افصل بفاصلة" },
   { key: "email", label: "البريد الإلكتروني", dir: "ltr" },
   { key: "address_ar", label: "العنوان (عربي)", dir: "rtl" },
   { key: "address_en", label: "Address (English)", dir: "ltr" },
