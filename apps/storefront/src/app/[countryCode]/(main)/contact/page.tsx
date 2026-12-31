@@ -38,14 +38,14 @@ export default async function ContactPage() {
             key={n.number}
             className="flex flex-wrap items-center gap-3 bg-white border border-laly-line rounded-card p-4"
           >
-            <span className="w-11 h-11 rounded-[13px] bg-laly-teal-soft text-laly-teal flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-[13px] bg-laly-teal-soft text-laly-teal hidden small:flex items-center justify-center shrink-0">
               <Icon name="call" size={20} />
             </span>
             <span dir="ltr" className="font-bold text-lg tabular-nums me-auto">{n.number}</span>
             {n.tel && (
               <a
                 href={n.tel}
-                className="h-11 px-4 flex items-center gap-2 rounded-btn bg-laly-teal-soft text-laly-teal text-sm font-bold transition duration-200 ease-laly active:scale-95"
+                className="h-11 px-3 small:px-4 flex items-center gap-2 rounded-btn bg-laly-teal-soft text-laly-teal text-sm font-bold transition duration-200 ease-laly active:scale-95"
               >
                 <Icon name="call" size={16} />
                 {t("pages.contact_phone")}
@@ -56,7 +56,7 @@ export default async function ContactPage() {
                 href={n.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-11 px-4 flex items-center gap-2 rounded-btn bg-[#25D366] text-laly-ink text-sm font-bold transition duration-200 ease-laly active:scale-95"
+                className="h-11 px-3 small:px-4 flex items-center gap-2 rounded-btn bg-[#25D366] text-laly-ink text-sm font-bold transition duration-200 ease-laly active:scale-95"
               >
                 <Icon name="chat" size={16} />
                 {t("pages.contact_whatsapp")}
