@@ -26,7 +26,7 @@ export default async function CategoryTiles({
         title={t("home.categories_title")}
         href="/categories"
       />
-      <ul className="flex small:grid small:grid-cols-8 gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 small:mx-0 small:px-0">
+      <ul className="flex small:grid small:grid-cols-8 gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 small:mx-0 small:px-0" data-reveal="items">
         {topLevel.map((c) => (
           <li key={c.id} className="shrink-0 w-[76px] small:w-auto">
             <LocalizedClientLink

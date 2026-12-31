@@ -50,7 +50,7 @@ export default function CardShell({
 }) {
   return (
     <div
-      className={`group relative aspect-[3/4] overflow-hidden rounded-[14%/10.5%] transition-transform duration-300 hover:-translate-y-1 ${tintFor(tintKey)}`}
+      className={`group relative aspect-[3/4] overflow-hidden rounded-[14%/10.5%] transition-transform duration-500 ease-laly hover:-translate-y-1 ${tintFor(tintKey)}`}
       style={{ clipPath: NOTCH }}
     >
       <LocalizedClientLink href={href} className="absolute inset-0 block" tabIndex={-1} aria-hidden="true">
@@ -61,7 +61,7 @@ export default function CardShell({
             fill
             priority={priority}
             sizes="(max-width: 1024px) 50vw, 280px"
-            className="object-contain px-[6%] pt-[17%] pb-[36%] mix-blend-multiply transition-transform duration-300 group-hover:scale-[1.05]"
+            className="object-contain px-[6%] pt-[17%] pb-[36%] mix-blend-multiply transition-transform duration-700 ease-laly group-hover:scale-[1.06]"
           />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center pb-[20%]">

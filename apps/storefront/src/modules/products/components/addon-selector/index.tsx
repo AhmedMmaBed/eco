@@ -176,17 +176,21 @@ function AddonCard({
             data-testid="addon-switch"
           >
             <span
-              className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${
-                on ? "justify-end bg-laly-teal" : "justify-start bg-laly-faint"
+              className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors duration-300 ${
+                on ? "bg-laly-teal" : "bg-laly-faint"
               }`}
             >
-              <span className="h-6 w-6 rounded-full bg-white shadow" />
+              <span
+                className={`h-6 w-6 rounded-full bg-white shadow transition-transform duration-300 ease-laly-spring ${
+                  on ? "translate-x-5 rtl:-translate-x-5" : ""
+                }`}
+              />
             </span>
           </button>
         )}
       </div>
       {details && showDetails && (
-        <p id={detailsId} className="mt-2 text-xs leading-6 text-laly-mut" dir="auto">
+        <p id={detailsId} className="animate-rise mt-2 text-xs leading-6 text-laly-mut" dir="auto">
           {details}
         </p>
       )}
@@ -205,7 +209,7 @@ function AddonCard({
                 aria-pressed={checked}
                 disabled={disabled}
                 onClick={() => pick(option.id)}
-                className={`min-h-[40px] flex-1 whitespace-nowrap rounded-full border-[1.6px] px-4 text-sm font-bold transition-colors ${
+                className={`min-h-[40px] flex-1 whitespace-nowrap rounded-full border-[1.6px] px-4 text-sm font-bold transition duration-200 ease-laly active:scale-[.97] ${
                   checked
                     ? "border-laly-teal bg-laly-teal text-white"
                     : "border-laly-line bg-white hover:border-laly-teal"

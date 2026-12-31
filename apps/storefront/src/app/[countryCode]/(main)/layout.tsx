@@ -10,6 +10,7 @@ import Header from "@theme/components/header"
 import BottomNav from "@modules/laly/components/bottom-nav"
 import WhatsAppButton from "@modules/laly/components/whatsapp-button"
 import FreeShippingPriceNudge from "@modules/shipping/components/free-shipping-price-nudge"
+import RevealOnScroll from "@modules/common/components/motion/reveal-on-scroll"
 import CompareTray from "@modules/tools/components/compare-tray"
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default async function PageLayout(props: { children: React.ReactNode }) {
       <Footer />
       <WhatsAppButton />
       <CompareTray />
+      <RevealOnScroll />
       <BottomNav
         cartCount={cart?.items?.reduce((n, item) => n + item.quantity, 0) ?? 0}
       />

@@ -1,8 +1,7 @@
 "use client"
 
-import { intlLocale } from "@i18n/config"
-import { useLocale, useT } from "@i18n/client"
-import { convertToLocale } from "@lib/util/money"
+import { useT } from "@i18n/client"
+import Money from "@modules/common/components/motion/money"
 import React from "react"
 
 type CartTotalsProps = {
@@ -20,8 +19,6 @@ type CartTotalsProps = {
 
 const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
   const t = useT()
-  const locale = useLocale()
-  const loc = intlLocale(locale)
   const {
     currency_code,
     total,
@@ -38,14 +35,14 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
         <div className="flex items-center justify-between">
           <span>{t("cart.subtotal")}</span>
           <span data-testid="cart-subtotal" data-value={item_subtotal || 0}>
-            {convertToLocale({ amount: item_subtotal ?? 0, currency_code, locale: loc })}
+            <Money amount={item_subtotal ?? 0} currencyCode={currency_code} />
           </span>
         </div>
         <div className="flex items-center justify-between">
           <span>{t("cart.shipping")}</span>
           <span data-testid="cart-shipping" data-value={shipping_subtotal || 0}>
             {shipping_methods?.length
-              ? convertToLocale({ amount: shipping_subtotal ?? 0, currency_code, locale: loc })
+              ? <Money amount={shipping_subtotal ?? 0} currencyCode={currency_code} />
               : t("cart.shipping_pending")}
           </span>
         </div>
@@ -58,11 +55,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
               data-value={discount_subtotal || 0}
             >
               -{" "}
-              {convertToLocale({
-                amount: discount_subtotal ?? 0,
-                currency_code,
-                locale: loc,
-              })}
+              <Money amount={discount_subtotal ?? 0} currencyCode={currency_code} />
             </span>
           </div>
         )}
@@ -71,7 +64,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
           <div className="flex justify-between">
             <span className="flex gap-x-1 items-center">{t("cart.taxes")}</span>
             <span data-testid="cart-taxes" data-value={tax_total || 0}>
-              {convertToLocale({ amount: tax_total ?? 0, currency_code, locale: loc })}
+              <Money amount={tax_total ?? 0} currencyCode={currency_code} />
             </span>
           </div>
         )}
@@ -84,7 +77,7 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
           data-testid="cart-total"
           data-value={total || 0}
         >
-          {convertToLocale({ amount: total ?? 0, currency_code, locale: loc })}
+          <Money amount={total ?? 0} currencyCode={currency_code} />
         </span>
       </div>
       <div className="h-px w-full border-b border-laly-line mt-4" />

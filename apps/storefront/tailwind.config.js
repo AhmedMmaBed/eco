@@ -79,7 +79,33 @@ module.exports = {
         latin: tokens.fonts.latin,
         sans: tokens.fonts.sans,
       },
+      // Same curves as src/lib/motion/ease.ts.
+      transitionTimingFunction: {
+        laly: "cubic-bezier(0.22, 1, 0.36, 1)",
+        "laly-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      },
       keyframes: {
+        rise: {
+          "0%": { opacity: "0", transform: "translateY(14px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        pop: {
+          "0%": { transform: "scale(0.4)" },
+          "60%": { transform: "scale(1.18)" },
+          "100%": { transform: "scale(1)" },
+        },
+        "grow-x": {
+          "0%": { transform: "scaleX(0)" },
+          "100%": { transform: "scaleX(1)" },
+        },
+        "photo-in": {
+          "0%": { opacity: "0", transform: "scale(0.97)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
         ring: {
           "0%": { transform: "rotate(0deg)" },
           "100%": { transform: "rotate(360deg)" },
@@ -151,6 +177,12 @@ module.exports = {
         },
       },
       animation: {
+        rise: "rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both",
+        pop: "pop 0.4s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "grow-x": "grow-x 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "photo-in": "photo-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "slide-progress": "grow-x linear both",
+        float: "float 7s ease-in-out infinite",
         ring: "ring 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite",
         "fade-in-right":
           "fade-in-right 0.3s cubic-bezier(0.5, 0, 0.5, 1) forwards",

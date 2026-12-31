@@ -223,3 +223,13 @@ Storefront checks, from `apps/storefront`: `npx tsc --noEmit`, `pnpm lint`, `pnp
   compare on digits.
 - **A gateway failure never blocks a sale.** Subscribers and jobs log the error and show it in the admin (for
   example the WhatsApp status on the order page) instead of throwing into the checkout.
+- **Motion has one home:** `src/lib/motion` and `modules/common/components/motion` in the storefront.
+  - Sections opt in with `data-reveal` / `data-reveal="items"`; `RevealOnScroll` hides only what is below the screen, so
+    the page works without JavaScript. Never render `opacity: 0` from the server, and never fade in the first hero slide
+    (it is the main paint).
+  - Use `Money` for amounts that change on screen, `flyToCart` after a successful add, and the `ease-laly` curves.
+  - Of the owner's nine libraries, only Motion (its `mini` build) and NumberFlow are installed. Liquid Glass does not
+    bend light on Safari (most phones here), dnd kit has nothing to drag in the store, and React Bits / Animate UI may
+    not be redistributed as components (Commons Clause) while this repository is public: don't copy their code in.
+- **Password reset goes out on WhatsApp**, to the phone saved on the account (`subscribers/password-reset.ts`). The link
+  is never written to the message inbox or the log.

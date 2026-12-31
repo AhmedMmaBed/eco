@@ -1,11 +1,10 @@
 "use client"
 
-import { intlLocale } from "@i18n/config"
-import { useLocale, useT } from "@i18n/client"
-import { convertToLocale } from "@lib/util/money"
+import { useT } from "@i18n/client"
 import { HttpTypes } from "@medusajs/types"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import CartTotals from "@modules/common/components/cart-totals"
+import Money from "@modules/common/components/motion/money"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/laly/components/icon"
 
@@ -27,7 +26,6 @@ const Summary = ({
   layout?: "mobile" | "desktop"
 }) => {
   const t = useT()
-  const locale = useLocale()
   const href = "/checkout?step=" + getCheckoutStep(cart)
   const checkoutButton = (extra: string) => (
     <LocalizedClientLink
@@ -56,11 +54,7 @@ const Summary = ({
           <div className="shrink-0">
             <span className="block text-xs text-laly-mut">{t("cart.total")}</span>
             <span className="text-lg font-extrabold">
-              {convertToLocale({
-                amount: cart.total ?? 0,
-                currency_code: cart.currency_code,
-                locale: intlLocale(locale),
-              })}
+              <Money amount={cart.total ?? 0} currencyCode={cart.currency_code} />
             </span>
           </div>
           {checkoutButton("flex-1 h-12")}

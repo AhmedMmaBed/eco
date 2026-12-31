@@ -29,7 +29,7 @@ const slideFields = {
   eyebrow_en: text(120, "Small label above the headline (English)"),
   cta_label_ar: text(60, "Button text in Arabic, e.g. 'تسوّق الآن'"),
   cta_label_en: text(60, "Button text in English"),
-  cta_url: text(300, "Button link: a store path like /categories/cctv or /offers, or an https:// URL"),
+  cta_url: text(300, "Button link: a store path like /categories/security-cameras or /offers, or an https:// URL"),
   image_url: text(500, "Optional https:// image; without it the Kuwait Towers illustration shows"),
   rank: z.number().int().min(0).optional().describe("Display order, 0 first"),
   is_active: z.boolean().optional().describe("false hides the slide without deleting it"),

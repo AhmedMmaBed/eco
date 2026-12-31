@@ -1,8 +1,9 @@
 "use client"
 
 import { useParams } from "next/navigation"
-import { useState, useTransition } from "react"
+import { type MouseEvent, useState, useTransition } from "react"
 
+import { flyToCart } from "@lib/motion/fly-to-cart"
 import { addToCart } from "@lib/data/cart"
 import Icon from "@modules/laly/components/icon"
 import { PRICE_PILL, PRICE_PILL_ICON } from "@modules/laly/components/product-card/pill"
@@ -26,14 +27,17 @@ export default function AddToCartButton({
   const [isPending, startTransition] = useTransition()
   const [state, setState] = useState<"idle" | "added" | "error">("idle")
 
-  const handleClick = () => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (!variantId) {
       return
     }
+    const button = event.currentTarget
+    const photo = button.closest("article")?.querySelector("img")
     startTransition(async () => {
       try {
         await addToCart({ variantId, quantity: 1, countryCode })
         setState("added")
+        flyToCart(photo, button)
       } catch {
         setState("error")
       }
@@ -63,12 +67,14 @@ export default function AddToCartButton({
         title={label}
         className={`${PRICE_PILL} ${
           done ? "bg-laly-green" : disabled ? "bg-laly-faint" : "bg-laly-teal hover:bg-laly-teal-d"
-        } disabled:cursor-not-allowed`}
+        } active:scale-95 disabled:cursor-not-allowed ${isPending ? "animate-pulse" : ""}`}
         data-testid="add-product-button"
       >
         <span className="whitespace-nowrap" data-testid="price">{price}</span>
         <span className={PRICE_PILL_ICON}>
-          <Icon name={done ? "check" : "cart"} size={14} />
+          <span key={state} className={done ? "animate-pop" : undefined}>
+            <Icon name={done ? "check" : "cart"} size={14} />
+          </span>
         </span>
       </button>
     )

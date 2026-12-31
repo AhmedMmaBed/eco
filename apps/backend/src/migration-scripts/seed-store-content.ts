@@ -42,7 +42,7 @@ export default async function seed_store_content({
       highlight_en: "for every home in Kuwait",
       subtitle_ar: "كاميرات مراقبة وأنظمة حماية متكاملة — بيع وتركيب وصيانة، من الجهراء إلى الأحمدي.",
       subtitle_en: "CCTV and complete protection systems — sales, installation and maintenance, from Jahra to Ahmadi.",
-      cta_url: "/categories/cctv",
+      cta_url: "/categories/security-cameras",
     },
     {
       title_ar: "إنترنت أقوى",

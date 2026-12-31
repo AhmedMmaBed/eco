@@ -159,32 +159,38 @@ const ShippingAddress = ({
           required
           data-testid="shipping-province-input"
         />
-        <Input
-          label={t("checkout.area")}
-          name="shipping_address.city"
-          autoComplete="address-level2"
-          value={formData["shipping_address.city"]}
-          onChange={handleChange}
-          required
-          data-testid="shipping-city-input"
-        />
-        <Input
-          label={t("checkout.address_1")}
-          name="shipping_address.address_1"
-          autoComplete="address-line1"
-          value={formData["shipping_address.address_1"]}
-          onChange={handleChange}
-          required
-          data-testid="shipping-address-input"
-        />
-        <Input
-          label={t("checkout.address_2")}
-          name="shipping_address.address_2"
-          autoComplete="address-line2"
-          value={formData["shipping_address.address_2"]}
-          onChange={handleChange}
-          data-testid="shipping-address-2-input"
-        />
+        <div className="col-span-2 small:col-span-1">
+          <Input
+            label={t("checkout.area")}
+            name="shipping_address.city"
+            autoComplete="address-level2"
+            value={formData["shipping_address.city"]}
+            onChange={handleChange}
+            required
+            data-testid="shipping-city-input"
+          />
+        </div>
+        <div className="col-span-2 small:col-span-1">
+          <Input
+            label={t("checkout.address_1")}
+            name="shipping_address.address_1"
+            autoComplete="address-line1"
+            value={formData["shipping_address.address_1"]}
+            onChange={handleChange}
+            required
+            data-testid="shipping-address-input"
+          />
+        </div>
+        <div className="col-span-2 small:col-span-1">
+          <Input
+            label={t("checkout.address_2")}
+            name="shipping_address.address_2"
+            autoComplete="address-line2"
+            value={formData["shipping_address.address_2"]}
+            onChange={handleChange}
+            data-testid="shipping-address-2-input"
+          />
+        </div>
         {/* Kuwait has no postal codes and company isn't collected; keep the
             keys in the submitted form so the address payload stays intact. */}
         <input

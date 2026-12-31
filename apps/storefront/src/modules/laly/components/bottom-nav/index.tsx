@@ -32,7 +32,7 @@ export default function BottomNav({ cartCount }: { cartCount: number }) {
   return (
     <nav
       aria-label={t("layout.main_navigation")}
-      className="small:hidden fixed bottom-0 inset-x-0 z-50 bg-white border-t border-laly-line pb-[env(safe-area-inset-bottom)]"
+      className="small:hidden fixed bottom-0 inset-x-0 z-50 bg-white/85 supports-[backdrop-filter]:bg-white/75 backdrop-blur-xl backdrop-saturate-150 border-t border-laly-line pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-4">
         {ITEMS.map((item) => {
@@ -41,18 +41,21 @@ export default function BottomNav({ cartCount }: { cartCount: number }) {
             <li key={item.href}>
               <LocalizedClientLink
                 href={item.href}
-                className={`relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${
+                className={`group relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${
                   active ? "text-laly-teal" : "text-laly-mut"
                 }`}
                 aria-current={active ? "page" : undefined}
               >
                 {active && (
-                  <span className="absolute top-0 h-[3px] w-8 rounded-b bg-laly-teal" />
+                  <span className="animate-grow-x absolute top-0 h-[3px] w-8 rounded-b bg-laly-teal" />
                 )}
-                <span className="relative">
+                <span className="relative transition-transform duration-300 ease-laly-spring group-active:scale-90">
                   <Icon name={item.icon} size={22} />
                   {item.href === "/cart" && cartCount > 0 && (
-                    <span className="absolute -top-1.5 -end-2 min-w-[17px] h-[17px] px-1 rounded-full bg-laly-sand text-laly-on-sand text-[10px] font-extrabold flex items-center justify-center">
+                    <span
+                      key={cartCount}
+                      className="animate-pop absolute -top-1.5 -end-2 min-w-[17px] h-[17px] px-1 rounded-full bg-laly-sand text-laly-on-sand text-[10px] font-extrabold flex items-center justify-center"
+                    >
                       {cartCount}
                     </span>
                   )}

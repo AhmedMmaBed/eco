@@ -21,6 +21,13 @@ export default function HeroCarousel({
   const locale = useLocale()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  // The first slide is the page's main paint, so only later ones fade in.
+  const [changed, setChanged] = useState(false)
+
+  const goTo = (next: number | ((i: number) => number)) => {
+    setChanged(true)
+    setIndex(next)
+  }
 
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -28,7 +35,7 @@ export default function HeroCarousel({
       return
     }
     const timer = setInterval(
-      () => setIndex((i) => (i + 1) % slides.length),
+      () => goTo((i) => (i + 1) % slides.length),
       AUTOPLAY_MS
     )
     return () => clearInterval(timer)
@@ -41,7 +48,7 @@ export default function HeroCarousel({
   const ctaLabel = localize(slide, "cta_label", locale) || t("home.hero_cta_default")
   const ctaUrl = slide.cta_url || "/store"
   const ctaClass =
-    "inline-flex items-center gap-2 rounded-btn bg-laly-sand hover:bg-laly-sand-d text-laly-on-sand font-bold text-sm px-5 py-3 transition-colors"
+    "sheen relative overflow-hidden inline-flex items-center gap-2 rounded-btn bg-laly-sand hover:bg-laly-sand-d text-laly-on-sand font-bold text-sm px-5 py-3 transition duration-200 ease-laly active:scale-[.97]"
 
   // `onLight`: the dots sit on the page background on phones (banner slides).
   const dots = (onLight = false) =>
@@ -51,17 +58,29 @@ export default function HeroCarousel({
           <button
             key={s.id}
             type="button"
-            onClick={() => setIndex(i)}
+            onClick={() => goTo(i)}
             aria-label={t("home.hero_slide", { number: i + 1 })}
             aria-current={i === index}
-            className={`h-[9px] rounded-full transition-all ${
+            className={`relative h-[9px] overflow-hidden rounded-full transition-all duration-500 ease-laly ${
               i === index
-                ? "w-[26px] bg-laly-sand"
+                ? onLight
+                  ? "w-[34px] bg-black/20 small:bg-white/30"
+                  : "w-[34px] bg-white/30"
                 : onLight
                   ? "w-[9px] bg-black/20 small:bg-white/30"
                   : "w-[9px] bg-white/30"
             }`}
-          />
+          >
+            {i === index && (
+              <span
+                className="absolute inset-0 origin-left rounded-full bg-laly-sand animate-slide-progress rtl:origin-right motion-reduce:animate-none"
+                style={{
+                  animationDuration: `${AUTOPLAY_MS}ms`,
+                  animationPlayState: paused ? "paused" : "running",
+                }}
+              />
+            )}
+          </button>
         ))}
       </div>
     ) : null
@@ -70,7 +89,7 @@ export default function HeroCarousel({
   // the image: show it whole, linked to its page, with the title as alt text.
   if (slide.banner_url) {
     const image = (
-      <picture key={slide.id} className="block animate-fade-in-top">
+      <picture key={slide.id} className={`block ${changed ? "animate-rise" : ""}`}>
         {slide.banner_mobile_url && (
           <source media="(max-width: 1023px)" srcSet={slide.banner_mobile_url} />
         )}
@@ -120,8 +139,8 @@ export default function HeroCarousel({
       onBlur={() => setPaused(false)}
       className="small:relative small:bg-laly-hero small:pt-16 small:pb-24 px-4 pt-4 small:px-0"
     >
-      <div className="content-container !px-0 small:!px-6 grid small:grid-cols-[1fr_1.08fr] gap-8 items-center rounded-[18px] small:rounded-none overflow-hidden bg-laly-deep-grad small:bg-none p-5 small:p-0 text-white">
-        <div key={slide.id} className="animate-fade-in-top" aria-live="polite">
+      <div className="max-w-[1280px] w-full mx-auto grid small:grid-cols-[1fr_1.08fr] gap-8 items-center rounded-[18px] small:rounded-none overflow-hidden bg-laly-deep-grad small:bg-none p-5 small:px-6 small:py-0 text-white">
+        <div key={slide.id} className={changed ? "hero-copy" : undefined} aria-live="polite">
           {eyebrow && (
             <span className="inline-flex items-center gap-2 rounded-full border border-laly-sand/40 bg-laly-sand/10 text-laly-sand text-[11.5px] small:text-xs font-bold px-3 py-1.5">
               <Icon name="bolt" size={14} />
@@ -167,7 +186,7 @@ export default function HeroCarousel({
             alt=""
             width={560}
             height={340}
-            className="w-full h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,.35)]"
+            className="w-full h-auto drop-shadow-[0_30px_40px_rgba(0,0,0,.35)] animate-float"
           />
         </div>
       </div>

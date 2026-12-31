@@ -94,9 +94,14 @@ const CartDropdown = ({
             aria-label={t("layout.cart_with_count", { count: totalItems })}
             data-testid="nav-cart-link"
           >
-            <Icon name="cart" size={22} />
+            <span data-cart-target className="flex">
+              <Icon name="cart" size={22} />
+            </span>
             {totalItems > 0 && (
-              <span className="absolute top-0 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-laly-sand text-laly-on-sand text-[10.5px] font-extrabold flex items-center justify-center border-2 border-white">
+              <span
+                key={totalItems}
+                className="animate-pop absolute top-0 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-laly-sand text-laly-on-sand text-[10.5px] font-extrabold flex items-center justify-center border-2 border-white"
+              >
                 {totalItems}
               </span>
             )}

@@ -22,6 +22,8 @@ export default function Gallery({
 }) {
   const t = useT()
   const [active, setActive] = useState(0)
+  // The first photo is the page's main paint: it never fades in.
+  const [touched, setTouched] = useState(false)
   const scroller = useRef<HTMLDivElement>(null)
   const list = images.filter((i) => !!i.url)
 
@@ -35,7 +37,7 @@ export default function Gallery({
 
   if (layout === "mobile") {
     return (
-      <div className="relative -mx-4">
+      <div className="relative -mx-4" data-product-photo>
         <div
           ref={scroller}
           className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar bg-white"
@@ -77,14 +79,15 @@ export default function Gallery({
   const current = list[active] ?? list[0]
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative aspect-square rounded-card bg-white border border-laly-line overflow-hidden">
+      <div className="relative aspect-square rounded-card bg-white border border-laly-line overflow-hidden" data-product-photo>
         <Image
+          key={current.id}
           src={current.url!}
           alt={title}
           fill
           priority
           sizes="(max-width: 1280px) 50vw, 600px"
-          className="object-contain p-10"
+          className={`object-contain p-10 ${touched ? "animate-photo-in" : ""}`}
         />
         {badge && <div className="absolute top-4 start-4">{badge}</div>}
       </div>
@@ -94,10 +97,13 @@ export default function Gallery({
             <button
               key={image.id}
               type="button"
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setTouched(true)
+                setActive(i)
+              }}
               aria-label={t("product.image_n", { n: i + 1 })}
               aria-current={i === active}
-              className={`relative w-20 h-20 rounded-btn bg-white border-2 overflow-hidden ${
+              className={`relative w-20 h-20 rounded-btn bg-white border-2 overflow-hidden transition duration-200 ease-laly hover:-translate-y-0.5 ${
                 i === active ? "border-laly-teal" : "border-laly-line"
               }`}
             >

@@ -51,9 +51,9 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <label
             htmlFor={name}
             onClick={() => inputRef.current?.focus()}
-            className="flex items-center justify-center mx-3 px-1 transition-all absolute duration-300 top-3 -z-1 origin-0 text-ui-fg-subtle"
+            className="flex items-center max-w-[calc(100%-1.5rem)] mx-3 px-1 whitespace-nowrap transition-all absolute duration-300 top-3 -z-1 origin-0 text-ui-fg-subtle"
           >
-            {label}
+            <span className="truncate">{label}</span>
             {required && <span className="text-rose-500">*</span>}
           </label>
           {type === "password" && (

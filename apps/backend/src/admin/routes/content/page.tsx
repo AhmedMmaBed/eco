@@ -37,7 +37,7 @@ const HERO_FIELDS: FieldDef[] = [
   { key: "eyebrow_en", label: "Eyebrow (English)", dir: "ltr" },
   { key: "cta_label_ar", label: "نص الزر (عربي)", dir: "rtl" },
   { key: "cta_label_en", label: "Button label (English)", dir: "ltr" },
-  { key: "cta_url", label: "رابط الزر", dir: "ltr", hint: "مسار داخلي مثل /categories/cctv أو رابط https://" },
+  { key: "cta_url", label: "رابط الزر", dir: "ltr", hint: "مسار داخلي مثل /categories/security-cameras أو رابط https://" },
   { key: "image_url", label: "رابط الصورة (اختياري)", dir: "ltr", hint: "https:// فقط. بدون صورة يظهر رسم أبراج الكويت" },
   { key: "rank", label: "الترتيب", type: "number" },
   { key: "is_active", label: "مفعّل", type: "boolean" },

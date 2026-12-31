@@ -68,7 +68,7 @@ export default async function ProductSection({
     <section className={contained ? "content-container mt-10 small:mt-14" : "mt-8"}>
       <SectionHeading eyebrow={eyebrow} title={title} href={href} extra={extra} />
       {layout === "rail" ? (
-        <ul className="flex gap-3 small:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 small:mx-0 small:px-0 small:grid small:grid-cols-4">
+        <ul className="flex gap-3 small:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 small:mx-0 small:px-0 small:grid small:grid-cols-4" data-reveal="items">
           {products.map((p, i) => (
             <li key={p.id} className="snap-start shrink-0 w-[46%] xsmall:w-[38%] small:w-auto">
               <ProductCard product={p} priority={i < 2} offerEndsAt={offerEnds[p.id]} />
@@ -76,7 +76,7 @@ export default async function ProductSection({
           ))}
         </ul>
       ) : (
-        <ul className="grid grid-cols-2 small:grid-cols-4 gap-3 small:gap-4">
+        <ul className="grid grid-cols-2 small:grid-cols-4 gap-3 small:gap-4" data-reveal="items">
           {products.map((p) => (
             <li key={p.id}>
               <ProductCard product={p} offerEndsAt={offerEnds[p.id]} />

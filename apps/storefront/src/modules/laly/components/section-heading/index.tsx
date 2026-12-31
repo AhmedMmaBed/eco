@@ -17,7 +17,7 @@ export default async function SectionHeading({
 }) {
   const t = await getT()
   return (
-    <div className="flex items-end justify-between gap-4 mb-5 small:mb-7">
+    <div className="flex items-end justify-between gap-4 mb-5 small:mb-7" data-reveal="">
       <div>
         {eyebrow && (
           <span className="hidden small:flex items-center gap-2 text-[13px] font-bold text-laly-teal mb-1.5">

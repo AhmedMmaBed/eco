@@ -7,16 +7,18 @@ import {
   useRouter,
   useSearchParams,
 } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { type MouseEvent, useEffect, useMemo, useState } from "react"
 
 import { useLocale, useT } from "@i18n/client"
 import { intlLocale } from "@i18n/config"
 import { addConfiguredToCart, addToCart } from "@lib/data/cart"
 import { isPriceOnRequest, productAddonGroups } from "@lib/util/catalog"
+import { flyToCart } from "@lib/motion/fly-to-cart"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { convertToLocale } from "@lib/util/money"
 import DeemaWidget from "@modules/products/components/deema-widget"
 import { HttpTypes } from "@medusajs/types"
+import Money from "@modules/common/components/motion/money"
 import Icon from "@modules/laly/components/icon"
 import AddonSelector, {
   AddonSelection,
@@ -127,7 +129,8 @@ export default function ProductActions({
   })
   const currencyCode = variantPrice?.currency_code ?? region.currency_code
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget
     if (!selectedVariant?.id) return
     setStatus("adding")
     try {
@@ -146,6 +149,7 @@ export default function ProductActions({
         })
       }
       setStatus("added")
+      flyToCart(document.querySelector<HTMLImageElement>("[data-product-photo] img"), button)
     } catch {
       setStatus("error")
     }
@@ -178,7 +182,7 @@ export default function ProductActions({
       onClick={handleAddToCart}
       disabled={isDisabled}
       aria-live="polite"
-      className={`flex items-center justify-center gap-2 rounded-btn font-bold text-[15px] transition-colors disabled:cursor-not-allowed ${
+      className={`flex items-center justify-center gap-2 rounded-btn font-bold text-[15px] transition duration-200 ease-laly enabled:active:scale-[.97] disabled:cursor-not-allowed ${
         status === "added"
           ? "bg-laly-green text-white"
           : isDisabled
@@ -187,7 +191,9 @@ export default function ProductActions({
       } ${extra}`}
       data-testid="add-product-button"
     >
-      <Icon name={status === "added" ? "check" : "cart"} size={19} />
+      <span key={status} className={status === "added" ? "animate-pop" : undefined}>
+        <Icon name={status === "added" ? "check" : "cart"} size={19} />
+      </span>
       {label}
     </button>
   )
@@ -220,14 +226,9 @@ export default function ProductActions({
 
   const totalWithAddons =
     extra > 0 && variantPrice
-      ? convertToLocale({
-          amount:
-            (Math.round(variantPrice.calculated_price_number * 1000) +
-              Math.round(extra * 1000)) /
-            1000,
-          currency_code: currencyCode,
-          locale,
-        })
+      ? (Math.round(variantPrice.calculated_price_number * 1000) +
+          Math.round(extra * 1000)) /
+        1000
       : null
 
   return (
@@ -282,7 +283,7 @@ export default function ProductActions({
 
       {totalWithAddons && (
         <p
-          className="flex items-baseline justify-between gap-3 rounded-btn bg-laly-teal-soft px-4 py-3 text-sm font-bold"
+          className="animate-rise flex items-baseline justify-between gap-3 rounded-btn bg-laly-teal-soft px-4 py-3 text-sm font-bold"
           aria-live="polite"
         >
           <span>{t("product.price_with_addons")}</span>
@@ -290,7 +291,7 @@ export default function ProductActions({
             className="text-lg font-extrabold text-laly-teal tabular-nums"
             data-testid="price-with-addons"
           >
-            {totalWithAddons}
+            <Money amount={totalWithAddons} currencyCode={currencyCode} />
           </span>
         </p>
       )}
@@ -354,7 +355,7 @@ export default function ProductActions({
           <div className="shrink-0">
             {totalWithAddons ? (
               <span className="text-lg font-extrabold tabular-nums">
-                {totalWithAddons}
+                <Money amount={totalWithAddons} currencyCode={currencyCode} />
               </span>
             ) : (
               <ProductPrice
