@@ -103,6 +103,12 @@ export default function ShippingPriceNudge({
       const validCurrencyPrices = shippingOption.prices.filter(
         (price) =>
           price.currency_code === cart.currency_code &&
+          // Fees are per governorate: only the one this cart ships to.
+          (price.price_rules || []).every(
+            (r) =>
+              (r.attribute as string) !== "shipping_address.province" ||
+              r.value === cart.shipping_address?.province
+          ) &&
           (price.price_rules || []).some(
             (priceRule) => priceRule.attribute === "item_total"
           )

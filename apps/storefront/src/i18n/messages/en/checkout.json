@@ -29,6 +29,8 @@
   "email": "Email",
   "email_hint": "Enter a valid email address.",
   "delivery": "Delivery",
+  "free": "Free",
+  "no_delivery": "We don't deliver to this governorate yet. Change the address or contact us.",
   "delivery_method": "Delivery method",
   "delivery_question": "How would you like to receive your order?",
   "pickup_in_store": "Pick up from the store",

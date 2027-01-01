@@ -84,7 +84,9 @@ const Shipping: React.FC<ShippingProps> = ({
   const isOpen = searchParams.get("step") === "delivery"
 
   const _shippingMethods = availableShippingMethods?.filter(
-    (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type !== "pickup"
+    (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type !== "pickup" &&
+      // No price: the store doesn't deliver to this governorate this way.
+      (sm.price_type !== "flat" || typeof sm.amount === "number")
   )
 
   const _pickupMethods = availableShippingMethods?.filter(
@@ -249,6 +251,11 @@ const Shipping: React.FC<ShippingProps> = ({
                     </Radio>
                   </RadioGroup>
                 )}
+                {!_shippingMethods?.length && !hasPickupOptions && (
+                  <Text className="txt-medium text-ui-fg-base" data-testid="no-delivery-message">
+                    {t("checkout.no_delivery")}
+                  </Text>
+                )}
                 <RadioGroup
                   value={shippingMethodId}
                   onChange={(v) => {
@@ -289,7 +296,7 @@ const Shipping: React.FC<ShippingProps> = ({
                         </div>
                         <span className="justify-self-end text-ui-fg-base">
                           {option.price_type === "flat" ? (
-                            convertToLocale({
+                            option.amount === 0 ? t("checkout.free") : convertToLocale({
                               amount: option.amount!,
                               currency_code: cart?.currency_code,
                               locale: intlLocale(locale),

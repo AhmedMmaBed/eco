@@ -27,6 +27,7 @@ import {
   SavePage,
 } from "./admin/content/validators"
 import { CreateAiProduct, DraftAiProduct, EnhanceAiImage, ImportAiImages, PublishAiVideo, StartAiVideo } from "./admin/ai-products/validators"
+import { SaveDeliveryRates } from "./admin/delivery-rates/validators"
 import { AssistantChat, AssistantExecute } from "./admin/assistant/validators"
 import { AdCopy, ApproveBanner, GenerateBackground, PublishSlide, SaveBanner } from "./admin/studio/validators"
 import { SaveIntegration } from "./admin/integrations/validators"
@@ -90,6 +91,11 @@ export default defineMiddlewares({
       method: ["POST"],
       matcher: "/admin/content/settings",
       middlewares: [validateAndTransformBody(UpdateSiteSettings)],
+    },
+    {
+      method: ["POST"],
+      matcher: "/admin/delivery-rates",
+      middlewares: [validateAndTransformBody(SaveDeliveryRates)],
     },
     {
       method: ["POST"],

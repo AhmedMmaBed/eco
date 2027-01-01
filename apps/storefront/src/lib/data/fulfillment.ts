@@ -9,8 +9,10 @@ export const listCartShippingMethods = async (cartId: string) => {
     ...(await getAuthHeaders()),
   }
 
+  // Fees are edited in the admin, so a cached list is at most a minute old.
   const next = {
     ...(await getCacheOptions("fulfillment")),
+    revalidate: 60,
   }
 
   return sdk.client
