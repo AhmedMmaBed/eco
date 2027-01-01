@@ -1,5 +1,7 @@
 import { loadEnv, defineConfig, MedusaError } from "@medusajs/framework/utils"
 
+import { adminBranding } from "./src/lib/admin-branding"
+
 loadEnv(process.env.NODE_ENV || "development", process.cwd())
 
 // An empty variable means "not set". Hosting panels (Coolify, Docker Compose
@@ -207,6 +209,8 @@ module.exports = defineConfig({
   admin: {
     disable: process.env.DISABLE_MEDUSA_ADMIN === "true",
     backendUrl: process.env.MEDUSA_BACKEND_URL,
+    // The store's name and logo instead of Medusa's.
+    vite: () => ({ plugins: [adminBranding()] }),
   },
   modules: [
     { resolve: "./src/modules/store-content" },

@@ -20,9 +20,9 @@ export class ApiError extends Error {
 function httpErrorMessage(status: number, detail: string): string {
   switch (status) {
     case 400:
-      return `Medusa rejected the input: ${detail}. Fix the listed field and try again.`
+      return `The store rejected the input: ${detail}. Fix the listed field and try again.`
     case 401:
-      return "Medusa rejected the API key. Check MEDUSA_ADMIN_API_KEY is a valid secret key (sk_...)."
+      return "The store rejected the API key. Check MEDUSA_ADMIN_API_KEY is a valid secret key (sk_...)."
     case 403:
       return "This API key is not allowed to do that."
     case 404:
@@ -30,7 +30,7 @@ function httpErrorMessage(status: number, detail: string): string {
     case 429:
       return "Rate limited. Wait a minute and retry."
     default:
-      return `Medusa returned HTTP ${status}: ${detail}`
+      return `The store returned HTTP ${status}: ${detail}`
   }
 }
 
@@ -44,7 +44,7 @@ export async function api<T>(
   } = {}
 ): Promise<T> {
   if (!API_KEY) {
-    throw new Error("MEDUSA_ADMIN_API_KEY is not set. Create a secret API key in the Medusa admin and pass it to the server.")
+    throw new Error("MEDUSA_ADMIN_API_KEY is not set. Create a secret API key in the Laly admin and pass it to the server.")
   }
 
   const url = new URL(`${BACKEND_URL}${path}`)
@@ -69,9 +69,9 @@ export async function api<T>(
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new Error("Medusa did not respond within 30 seconds. Check the backend is running and retry.")
+      throw new Error("The store did not respond within 30 seconds. Check the backend is running and retry.")
     }
-    throw new Error(`Cannot reach Medusa at ${BACKEND_URL}: ${(error as Error).message}`)
+    throw new Error(`Cannot reach the store at ${BACKEND_URL}: ${(error as Error).message}`)
   }
 
   if (!response.ok) {
