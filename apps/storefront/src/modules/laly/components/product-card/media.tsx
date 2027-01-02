@@ -1,4 +1,4 @@
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import type { ReactNode } from "react"
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -55,9 +55,9 @@ export default function CardShell({
     >
       <LocalizedClientLink href={href} className="absolute inset-0 block" tabIndex={-1} aria-hidden="true">
         {image ? (
-          <Image
+          <ProductImage
             src={image}
-            alt=""
+            alt={title}
             fill
             priority={priority}
             sizes="(max-width: 1024px) 50vw, 280px"

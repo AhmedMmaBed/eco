@@ -5,9 +5,11 @@ import { getLocale, getT } from "@i18n/server"
 import { categoryName } from "@lib/util/category-name"
 
 import type { TrustBadge } from "@lib/data/content"
-import { productBrand, productDetail, SpecGroup } from "@lib/util/catalog"
+import type { DeliveryOption } from "@lib/data/delivery"
+import { isPriceOnRequest, productBrand, productDetail, SpecGroup } from "@lib/util/catalog"
 import type { Device } from "@lib/util/device"
 import { HttpTypes } from "@medusajs/types"
+import DeliveryEstimate from "@modules/common/components/delivery-estimate"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Countdown from "@modules/laly/components/countdown"
 import Icon from "@modules/laly/components/icon"
@@ -35,6 +37,7 @@ type ProductTemplateProps = {
   offerEndsAt?: string
   specGroups?: SpecGroup[]
   whatsapp?: string | null
+  deliveryOptions?: DeliveryOption[]
 }
 
 export default async function ProductTemplate({
@@ -47,6 +50,7 @@ export default async function ProductTemplate({
   offerEndsAt,
   specGroups = [],
   whatsapp,
+  deliveryOptions = [],
 }: ProductTemplateProps) {
   if (!product || !product.id) {
     return notFound()
@@ -67,6 +71,7 @@ export default async function ProductTemplate({
   ) : null
 
   const actions = (
+    <>
     <Suspense
       fallback={
         <ProductActions
@@ -85,6 +90,10 @@ export default async function ProductTemplate({
         whatsapp={whatsapp}
       />
     </Suspense>
+    {!isPriceOnRequest(product) && (
+      <DeliveryEstimate options={deliveryOptions} currencyCode={region.currency_code} />
+    )}
+    </>
   )
 
   const header = (

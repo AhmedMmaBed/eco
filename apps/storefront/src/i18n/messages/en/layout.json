@@ -71,5 +71,7 @@
   "search_products_title": "Products",
   "search_clear": "Clear",
   "search_view_all": "View all results ({count})",
-  "search_failed_retry": "Search isn't available right now. Please try again in a moment."
+  "search_failed_retry": "Search isn't available right now. Please try again in a moment.",
+  "checkout_help_call": "Call us",
+  "checkout_help_whatsapp": "Chat on WhatsApp"
 }

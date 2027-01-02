@@ -6,7 +6,11 @@ import { categoryDescription, categoryName } from "@lib/util/category-name"
 
 import type { SpecAttribute } from "@lib/util/catalog"
 import { categoryTreeIds } from "@lib/util/categories"
+import { localePath } from "@i18n/config"
+import { getBaseURL } from "@lib/util/env"
+import JsonLd, { breadcrumbList } from "@modules/common/components/json-ld"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import type { ProductHit } from "@modules/store/components/store-hits"
 import StoreTemplate from "@modules/store/templates"
 import { HttpTypes } from "@medusajs/types"
 
@@ -16,6 +20,7 @@ export default async function CategoryTemplate({
   currencyCode,
   attributes,
   childrenWithProducts,
+  initialHits,
 }: {
   category: HttpTypes.StoreProductCategory
   countryCode: string
@@ -23,6 +28,7 @@ export default async function CategoryTemplate({
   attributes: SpecAttribute[]
   /** Sub-categories that hold products, directly or below them. */
   childrenWithProducts: string[]
+  initialHits: ProductHit[]
 }) {
   if (!category || !countryCode) notFound()
 
@@ -46,8 +52,18 @@ export default async function CategoryTemplate({
     childrenWithProducts.includes(c.id)
   )
 
+  const base = `${getBaseURL().replace(/\/$/, "")}${localePath(countryCode, locale)}`
   const header = (
     <>
+      <JsonLd
+        data={breadcrumbList([
+          { name: t("product.home"), item: base },
+          ...[...trail, category].map((c) => ({
+            name: categoryName(c, locale),
+            item: `${base}/categories/${c.handle}`,
+          })),
+        ])}
+      />
       {trail.length > 0 && (
         <nav
           aria-label={t("catalog.breadcrumb")}
@@ -103,6 +119,7 @@ export default async function CategoryTemplate({
       categoryIds={categoryTreeIds(category)}
       attributes={attributes}
       header={header}
+      initialHits={initialHits}
     />
   )
 }

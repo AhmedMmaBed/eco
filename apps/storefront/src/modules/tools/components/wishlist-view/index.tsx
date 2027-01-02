@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -74,7 +74,7 @@ export default function WishlistView() {
                 <div className="relative">
                   <LocalizedClientLink href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/3] rounded-[13px] bg-laly-bg overflow-hidden">
                     {p.thumbnail ? (
-                      <Image src={p.thumbnail} alt="" fill sizes="(max-width: 1024px) 50vw, 280px" className="object-contain p-3" />
+                      <ProductImage src={p.thumbnail} alt="" fill sizes="(max-width: 1024px) 50vw, 280px" className="object-contain p-3" />
                     ) : (
                       <span className="absolute inset-0 flex items-center justify-center"><PlaceholderImage size={24} /></span>
                     )}

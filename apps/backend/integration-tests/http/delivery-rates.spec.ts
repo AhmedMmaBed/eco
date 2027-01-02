@@ -117,6 +117,13 @@ medusaIntegrationTestRunner({
       expect((await moveTo("حولي")).data.cart.shipping_total).toBe(0)
     })
 
+    it("tells customers the fees before the checkout", async () => {
+      await save({ options: [{ id: optionId, fees: fees(), free_over: 40 }] })
+      const { data } = await api.get("/store/delivery-rates", store)
+      expect(data.options).toEqual([{ name: "توصيل عادي", fees: fees(), free_over: 40 }])
+      expect(data.governorates).toHaveLength(6)
+    })
+
     it("refuses delivery where there is no fee, and to an unknown governorate", async () => {
       await save({ options: [{ id: optionId, fees: fees(), free_over: 5 }] })
       for (const province of ["الجهراء", "Nowhere", undefined]) {

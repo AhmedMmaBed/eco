@@ -1,7 +1,8 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { getT } from "@i18n/server"
+import { getLocale, getT } from "@i18n/server"
+import { collectionTitle } from "@lib/util/category-name"
 import { getCollectionByHandle } from "@lib/data/collections"
 import CollectionTemplate from "@modules/collections/templates"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
@@ -26,10 +27,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
-  const t = await getT()
+  const [t, locale] = await Promise.all([getT(), getLocale()])
+  const title = collectionTitle(collection, locale)
   const metadata = {
-    title: collection.title,
-    description: t("pages.collection_description", { name: collection.title }),
+    title,
+    description: t("pages.collection_description", { name: title }),
   } as Metadata
 
   return metadata

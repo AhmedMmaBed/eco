@@ -71,5 +71,7 @@
   "search_products_title": "المنتجات",
   "search_clear": "مسح",
   "search_view_all": "عرض كل النتائج ({count})",
-  "search_failed_retry": "تعذّر البحث الآن. حاول مرة ثانية بعد لحظات."
+  "search_failed_retry": "تعذّر البحث الآن. حاول مرة ثانية بعد لحظات.",
+  "checkout_help_call": "اتصل بنا",
+  "checkout_help_whatsapp": "تواصل عبر واتساب"
 }

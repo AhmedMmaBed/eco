@@ -1,6 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 import { Container } from "@modules/common/components/ui"
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 
 type ImageGalleryProps = {
   images: HttpTypes.StoreProductImage[]
@@ -18,7 +18,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
               id={image.id}
             >
               {!!image.url && (
-                <Image
+                <ProductImage
                   src={image.url}
                   priority={index <= 2 ? true : false}
                   className="absolute inset-0 rounded-rounded"

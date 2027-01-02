@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import { useParams, useRouter } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { SearchClient } from "instantsearch.js"
@@ -252,7 +252,7 @@ function SearchPanel({
                       >
                         <span className="relative w-16 h-16 shrink-0 rounded-[12px] bg-laly-bg border border-laly-line overflow-hidden">
                           {hit.thumbnail ? (
-                            <Image src={hit.thumbnail} alt="" fill sizes="64px" className="object-contain p-1.5" />
+                            <ProductImage src={hit.thumbnail} alt="" fill sizes="64px" className="object-contain p-1.5" />
                           ) : (
                             <Icon name="grid" size={20} className="absolute inset-0 m-auto text-laly-faint" />
                           )}

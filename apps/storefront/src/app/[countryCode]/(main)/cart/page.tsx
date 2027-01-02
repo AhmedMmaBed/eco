@@ -1,5 +1,6 @@
 import { retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
+import { getDeliveryOptions } from "@lib/data/delivery"
 import { getDevice } from "@lib/util/device"
 import CartTemplate from "@modules/cart/templates"
 import { getT } from "@i18n/server"
@@ -17,7 +18,11 @@ export default async function Cart() {
     return notFound()
   })
 
-  const [customer, device] = await Promise.all([retrieveCustomer(), getDevice()])
+  const [customer, device, deliveryOptions] = await Promise.all([
+    retrieveCustomer(),
+    getDevice(),
+    getDeliveryOptions(),
+  ])
 
-  return <CartTemplate cart={cart} customer={customer} device={device} />
+  return <CartTemplate cart={cart} customer={customer} device={device} deliveryOptions={deliveryOptions} />
 }

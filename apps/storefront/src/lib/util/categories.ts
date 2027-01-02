@@ -33,6 +33,19 @@ export function nonEmptyCategories(
   return categories.filter((c) => hasProducts(c))
 }
 
+/** A category and its ancestors, root first, from the flat list of all categories. */
+export function categoryTrail(
+  id: string | undefined,
+  all: HttpTypes.StoreProductCategory[]
+): HttpTypes.StoreProductCategory[] {
+  const byId = new Map(all.map((c) => [c.id, c]))
+  const trail: HttpTypes.StoreProductCategory[] = []
+  for (let c = byId.get(id ?? ""); c && trail.length < 6; c = byId.get(c.parent_category_id ?? "")) {
+    trail.unshift(c)
+  }
+  return trail
+}
+
 /** A category's id and every id below it, from the flat list of all categories. */
 export function categoryBranchIds(
   id: string,

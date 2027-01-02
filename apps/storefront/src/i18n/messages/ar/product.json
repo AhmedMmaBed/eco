@@ -70,5 +70,12 @@
   "warranty_year_one": "{count} سنة",
   "warranty_years": "{count} سنة",
   "weight_grams": "{weight} جم",
-  "whatsapp": "واتساب"
+  "whatsapp": "واتساب",
+  "delivery_title": "التوصيل",
+  "delivery_from": "يبدأ من {amount}",
+  "delivery_choose": "اختر محافظتك لمعرفة السعر",
+  "delivery_free": "مجاني",
+  "delivery_free_over": "مجاني للطلبات من {amount}",
+  "delivery_none": "لا يتوفر توصيل لهذه المحافظة حالياً. تواصل معنا.",
+  "delivery_free_some": "مجاني لبعض المحافظات"
 }

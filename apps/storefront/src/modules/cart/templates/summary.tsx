@@ -1,9 +1,11 @@
 "use client"
 
 import { useT } from "@i18n/client"
+import type { DeliveryOption } from "@lib/data/delivery"
 import { HttpTypes } from "@medusajs/types"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import CartTotals from "@modules/common/components/cart-totals"
+import DeliveryEstimate from "@modules/common/components/delivery-estimate"
 import Money from "@modules/common/components/motion/money"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Icon from "@modules/laly/components/icon"
@@ -21,9 +23,11 @@ function getCheckoutStep(cart: HttpTypes.StoreCart) {
 const Summary = ({
   cart,
   layout = "desktop",
+  deliveryOptions,
 }: {
   cart: HttpTypes.StoreCart
   layout?: "mobile" | "desktop"
+  deliveryOptions: DeliveryOption[]
 }) => {
   const t = useT()
   const href = "/checkout?step=" + getCheckoutStep(cart)
@@ -43,6 +47,14 @@ const Summary = ({
       <h2 className="text-lg font-extrabold">{t("cart.summary_title")}</h2>
       <DiscountCode cart={cart} />
       <CartTotals totals={cart} />
+      {!cart.shipping_methods?.length && (
+        <DeliveryEstimate
+          options={deliveryOptions}
+          currencyCode={cart.currency_code}
+          itemTotal={cart.item_total}
+          governorate={cart.shipping_address?.province}
+        />
+      )}
       {checkoutButton("h-12")}
       <p className="flex items-center justify-center gap-1.5 text-xs text-laly-mut">
         <Icon name="shield" size={14} />

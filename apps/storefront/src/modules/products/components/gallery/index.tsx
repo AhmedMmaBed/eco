@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import { useRef, useState } from "react"
 
 import { useT } from "@i18n/client"
@@ -48,7 +48,7 @@ export default function Gallery({
         >
           {list.map((image, i) => (
             <div key={image.id} className="relative shrink-0 w-full aspect-square snap-center">
-              <Image
+              <ProductImage
                 src={image.url!}
                 alt={i === 0 ? title : ""}
                 fill
@@ -80,7 +80,7 @@ export default function Gallery({
   return (
     <div className="flex flex-col gap-3">
       <div className="relative aspect-square rounded-card bg-white border border-laly-line overflow-hidden" data-product-photo>
-        <Image
+        <ProductImage
           key={current.id}
           src={current.url!}
           alt={title}
@@ -107,7 +107,7 @@ export default function Gallery({
                 i === active ? "border-laly-teal" : "border-laly-line"
               }`}
             >
-              <Image src={image.url!} alt="" fill sizes="80px" className="object-contain p-2" />
+              <ProductImage src={image.url!} alt="" fill sizes="80px" className="object-contain p-2" />
             </button>
           ))}
         </div>

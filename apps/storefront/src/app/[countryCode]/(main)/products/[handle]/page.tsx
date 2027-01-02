@@ -5,6 +5,7 @@ import { getLocale } from "@i18n/server"
 import { storeName } from "@lib/theme/store"
 import { getProductSpecs } from "@lib/data/catalog"
 import { getStoreContent } from "@lib/data/content"
+import { getDeliveryOptions } from "@lib/data/delivery"
 import { CATALOG_PRODUCT_FIELDS } from "@lib/util/catalog"
 import { getActiveOffers, offerEndsByProduct } from "@lib/data/offers"
 import { listProducts } from "@lib/data/products"
@@ -73,9 +74,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       ),
     },
     openGraph: {
+      type: "website",
+      siteName: storeName(locale),
+      url: path(locale),
       title: `${title} | ${storeName(locale)}`,
       description,
-      images: product.thumbnail ? [product.thumbnail] : [],
+      images: product.thumbnail ? [{ url: product.thumbnail, alt: title }] : [],
     },
   }
 }
@@ -103,11 +107,12 @@ export default async function ProductPage(props: Props) {
     notFound()
   }
 
-  const [device, content, offers, specGroups] = await Promise.all([
+  const [device, content, offers, specGroups, deliveryOptions] = await Promise.all([
     getDevice(),
     getStoreContent(),
     getActiveOffers(),
     getProductSpecs(pricedProduct.id),
+    getDeliveryOptions(),
   ])
   const offerEnds = await offerEndsByProduct(offers)
 
@@ -124,6 +129,7 @@ export default async function ProductPage(props: Props) {
       offerEndsAt={offerEnds[pricedProduct.id]}
       specGroups={specGroups}
       whatsapp={content.settings.whatsapp}
+      deliveryOptions={deliveryOptions}
     />
   )
 }

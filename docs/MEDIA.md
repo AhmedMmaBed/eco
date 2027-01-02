@@ -30,13 +30,19 @@ deleted. Old `S3_*` environment variables still work as defaults when the page w
 | Option | Effect |
 |---|---|
 | أسماء الملفات | `slug`: Latin name plus a unique suffix (default). `uuid`: random. `original`: the original name (Arabic kept) plus a suffix. |
-| تحويل الصور لـ WebP | JPG and PNG are stored as WebP at quality 82. The original is not kept. On by default, because the storefront serves images unoptimized. |
+| تحويل الصور لـ WebP | JPG and PNG are stored as WebP at quality 82. The original is not kept. On by default, so the storefront has less to resize. |
 | أقصى عرض/طول | Larger photos are shrunk to fit (default 2000px). Smaller ones are not enlarged. |
 | أقصى حجم للملف | Uploads above it are refused (default 20 MB). |
 
 Not done on purpose:
 - Watermarks.
-- Thumbnails: cards load the full image. Add thumbnails only if page weight becomes a problem.
+
+## Sizes on the storefront
+
+`ProductImage` resizes photos on the storefront server (next/image, WebP, kept for a week in `.next/cache`). It does so
+only for the hosts in `apps/storefront/image-hosts.json` and the backend's `/static/`. **If the public image domain
+changes, add it to that file**; until then its photos are shown at full size. The cache is empty after each deploy, so
+the first view of a photo is slower.
 
 ## If a key was exposed
 

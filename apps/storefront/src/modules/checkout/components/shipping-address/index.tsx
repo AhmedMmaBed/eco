@@ -5,6 +5,7 @@ import Checkbox from "@modules/common/components/checkbox"
 import Input from "@modules/common/components/input"
 import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
+import { savedGovernorate } from "@lib/util/saved-governorate"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
 import GovernorateSelect from "../governorate-select"
@@ -93,6 +94,16 @@ const ShippingAddress = ({
       setFormAddress(undefined, customer.email)
     }
   }, [cart]) // Add cart as a dependency
+
+  // The governorate picked on a product or cart page for its delivery fee,
+  // after the effect above has filled in what the cart already has.
+  useEffect(() => {
+    const saved = savedGovernorate()
+    if (!saved) return
+    setFormData((prev) =>
+      prev["shipping_address.province"] ? prev : { ...prev, "shipping_address.province": saved }
+    )
+  }, [cart])
 
   const handleChange = (
     e: React.ChangeEvent<

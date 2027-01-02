@@ -20,9 +20,10 @@ import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-g
 import SearchPagination from "./pagination"
 import HitPrice, { HitPricing, getHitPricing } from "./price"
 
-type ProductHit = Hit<
+export type ProductHit = Hit<
   {
     title: string | null
+    title_en?: string | null
     handle: string | null
     thumbnail: string | null
     brand?: string | null
@@ -33,6 +34,7 @@ type ProductHit = Hit<
 type StoreHitsProps = {
   hitsPerPage: number
   currencyCode: string
+  initialHits?: ProductHit[]
 }
 
 const HitCard = ({
@@ -47,7 +49,8 @@ const HitCard = ({
   bnpl: BnplListing
 }) => {
   const t = useT()
-  const locale = intlLocale(useLocale())
+  const lang = useLocale()
+  const locale = intlLocale(lang)
   const href = `/products/${hit.handle}`
   const pricing = hit.price_on_request ? null : getHitPricing(hit, currencyCode)
   const discount = pricing?.discount
@@ -105,7 +108,7 @@ const HitCard = ({
         brand={hit.brand}
         tools={<ProductToolButtons productId={hit.objectID} />}
         chip={discount ? <bdi>-{discount}%</bdi> : null}
-        title={hit.title ?? ""}
+        title={(lang !== "ar" && hit.title_en) || hit.title || ""}
         subtitle={subtitle}
         action={action}
       />
@@ -129,9 +132,33 @@ const HitCard = ({
   )
 }
 
-const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
+/** A page of products, from the search or from the server's first page. */
+export const HitGrid = ({
+  items,
+  currencyCode,
+  bnpl = EMPTY_BNPL_LISTING,
+}: {
+  items: ProductHit[]
+  currencyCode: string
+  bnpl?: BnplListing
+}) => (
+  <ul
+    className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-3 small:gap-4"
+    data-testid="products-list"
+  >
+    {items.map((hit, index) =>
+      hit.handle ? (
+        <li key={hit.objectID}>
+          <HitCard hit={hit} currencyCode={currencyCode} priority={index < 4} bnpl={bnpl} />
+        </li>
+      ) : null
+    )}
+  </ul>
+)
+
+const StoreHits = ({ hitsPerPage, currencyCode, initialHits = [] }: StoreHitsProps) => {
   const t = useT()
-  const { items } = useHits<ProductHit>()
+  const { items: found } = useHits<ProductHit>()
   const { status, error, indexUiState } = useInstantSearch()
   const { isSearching, hasNoResultsYet } = useSearchSettled()
 
@@ -151,7 +178,10 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
     refinementKey === settled.current.refinementKey &&
     currentPage !== settled.current.page
 
-  const showSkeleton = hasNoResultsYet || (isSearching && isPagingOnly)
+  // Until the first search answers, the results the server already sent.
+  const useInitial = hasNoResultsYet && initialHits.length > 0
+  const items = useInitial ? initialHits : found
+  const showSkeleton = !useInitial && (hasNoResultsYet || (isSearching && isPagingOnly))
 
   // Instalment eligibility for the whole page of hits in one request,
   // refreshed when the page of results changes.
@@ -207,23 +237,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
           </p>
         </div>
       ) : (
-        <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-3 small:gap-4"
-          data-testid="products-list"
-        >
-          {items.map((hit, index) =>
-            hit.handle ? (
-              <li key={hit.objectID}>
-                <HitCard
-                  hit={hit}
-                  currencyCode={currencyCode}
-                  priority={index < 4}
-                  bnpl={bnpl}
-                />
-              </li>
-            ) : null
-          )}
-        </ul>
+        <HitGrid items={items} currencyCode={currencyCode} bnpl={bnpl} />
       )}
       <SearchPagination />
     </>

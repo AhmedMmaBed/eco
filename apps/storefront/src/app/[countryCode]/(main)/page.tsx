@@ -1,11 +1,14 @@
 import { Metadata } from "next"
+import { notFound } from "next/navigation"
 
 import { listCategories } from "@lib/data/categories"
 import { getCollectionByHandle } from "@lib/data/collections"
 import { getStoreContent } from "@lib/data/content"
 import { getActiveOffers, offerEndsByProduct } from "@lib/data/offers"
 import { getRegion } from "@lib/data/regions"
-import { getT } from "@i18n/server"
+import { getLocale, getT } from "@i18n/server"
+import { collectionTitle } from "@lib/util/category-name"
+import StoreJsonLd from "@modules/home/components/store-json-ld"
 import Brands from "@modules/home/components/brands"
 import CategoryRails from "@modules/home/components/category-rails"
 import CategoryTiles from "@modules/home/components/category-tiles"
@@ -27,9 +30,8 @@ export default async function Home(props: {
   const { countryCode } = await props.params
 
   const region = await getRegion(countryCode)
-  if (!region) {
-    return null
-  }
+  // "/anything.txt" reaches this page as a country: a 404, not an empty home.
+  if (!region) notFound()
 
   const [content, categories, offers, bestSellers] = await Promise.all([
     getStoreContent(),
@@ -38,7 +40,7 @@ export default async function Home(props: {
     getCollectionByHandle("best-sellers").catch(() => null),
   ])
 
-  const [offerEnds, t] = await Promise.all([offerEndsByProduct(offers), getT()])
+  const [offerEnds, t, locale] = await Promise.all([offerEndsByProduct(offers), getT(), getLocale()])
   const offerProductIds = Array.from(new Set(offers.flatMap((o) => o.product_ids)))
   const endDates = Array.from(new Set(Object.values(offerEnds))).sort()
   const soonestEnd = endDates[0]
@@ -47,6 +49,7 @@ export default async function Home(props: {
 
   return (
     <div className="pb-4">
+      <StoreJsonLd settings={content.settings} countryCode={countryCode} />
       <Hero slides={content.hero_slides} />
       <TrustStrip badges={content.trust_badges} />
       <ForYou region={region} offerEnds={offerEnds} />
@@ -62,7 +65,7 @@ export default async function Home(props: {
       />
       {bestSellers && (
         <ProductSection
-          title={bestSellers.title}
+          title={collectionTitle(bestSellers, locale)}
           eyebrow={t("home.best_sellers_eyebrow")}
           href={`/collections/${bestSellers.handle}`}
           region={region}

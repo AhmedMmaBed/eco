@@ -1,6 +1,7 @@
 const path = require("path")
 const checkEnvVariables = require("./check-env-variables")
 const { activeTheme } = require("./theme.config")
+const imageHosts = require("./image-hosts.json")
 
 checkEnvVariables()
 
@@ -10,6 +11,7 @@ const theme = activeTheme()
 /**
  * Medusa Cloud-related environment variables
  */
+const BACKEND_URL = process.env.NEXT_PUBLIC_MEDUSA_BACKEND_URL
 const S3_HOSTNAME = process.env.MEDUSA_CLOUD_S3_HOSTNAME
 const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
 
@@ -70,7 +72,13 @@ const nextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    unoptimized: true,
+    // Photos are resized on this server and kept in .next/cache. ProductImage
+    // asks for that only for these hosts; others are linked as they are.
+    formats: ["image/webp"],
+    deviceSizes: [390, 640, 828, 1200],
+    imageSizes: [64, 96, 160, 256, 320],
+    qualities: [75],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
     remotePatterns: [
       {
         protocol: "http",
@@ -85,10 +93,9 @@ const nextConfig = {
         hostname: "*.s3.amazonaws.com",
       },
       // Product images on the store's Cloudflare R2 bucket.
-      {
-        protocol: "https",
-        hostname: "shop.brilliant-kw.com",
-      },
+      ...imageHosts.map((hostname) => ({ protocol: "https", hostname })),
+      // Files uploaded to the backend's own disk.
+      ...(BACKEND_URL ? [new URL("/static/**", BACKEND_URL)] : []),
       ...(S3_HOSTNAME && S3_PATHNAME
         ? [
             {

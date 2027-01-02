@@ -1,5 +1,6 @@
 import { HttpTypes } from "@medusajs/types"
 
+import type { DeliveryOption } from "@lib/data/delivery"
 import type { Device } from "@lib/util/device"
 import EmptyCartMessage from "../components/empty-cart-message"
 import SignInPrompt from "../components/sign-in-prompt"
@@ -10,10 +11,12 @@ const CartTemplate = ({
   cart,
   customer,
   device,
+  deliveryOptions,
 }: {
   cart: HttpTypes.StoreCart | null
   customer: HttpTypes.StoreCustomer | null
   device: Device
+  deliveryOptions: DeliveryOption[]
 }) => (
   <div className={`py-6 small:py-10 ${device === "mobile" ? "pb-28" : ""}`}>
     <div className="content-container" data-testid="cart-container">
@@ -25,7 +28,7 @@ const CartTemplate = ({
           </div>
           {cart.region && (
             <div className="small:sticky small:top-28">
-              <Summary cart={cart} layout={device} />
+              <Summary cart={cart} layout={device} deliveryOptions={deliveryOptions} />
             </div>
           )}
         </div>

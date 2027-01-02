@@ -87,7 +87,7 @@ const CartDropdown = ({
       onMouseLeave={close}
     >
       <Popover className="relative h-full">
-        <PopoverButton className="h-full">
+        <PopoverButton className="h-full" aria-label={t("layout.cart_with_count", { count: totalItems })}>
           <LocalizedClientLink
             className="relative w-10 h-10 rounded-full flex items-center justify-center hover:bg-laly-teal-soft hover:text-laly-teal"
             href="/cart"

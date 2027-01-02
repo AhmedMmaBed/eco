@@ -1,7 +1,7 @@
 "use client"
 
 import type { SearchClient } from "instantsearch.js"
-import { ReactNode, useMemo } from "react"
+import { ReactNode, useEffect, useMemo, useState } from "react"
 import { Configure, InstantSearch } from "react-instantsearch"
 
 import { useT } from "@i18n/client"
@@ -11,7 +11,7 @@ import {
   PRODUCT_INDEX_NAME,
   searchClient,
 } from "@lib/search-client"
-import StoreHits from "@modules/store/components/store-hits"
+import StoreHits, { HitGrid, ProductHit } from "@modules/store/components/store-hits"
 import StoreRefinements from "@modules/store/components/store-refinements"
 import StoreSearchBox from "@modules/store/components/store-search-box"
 
@@ -28,6 +28,7 @@ const StoreTemplate = ({
   brand,
   attributes = [],
   header,
+  initialHits,
 }: {
   currencyCode: string
   categoryIds?: string[]
@@ -35,8 +36,14 @@ const StoreTemplate = ({
   brand?: string
   attributes?: SpecAttribute[]
   header?: ReactNode
+  /** The first page of results, already in the page's HTML. */
+  initialHits?: ProductHit[]
 }) => {
   const t = useT()
+  // InstantSearch renders nothing until it starts in the browser. Until then
+  // the server's first page stands in for it, in the same place.
+  const [started, setStarted] = useState(false)
+  useEffect(() => setStarted(true), [])
   const scope = categoryIds?.join(",")
   const client = useMemo(
     () =>
@@ -62,6 +69,15 @@ const StoreTemplate = ({
       </div>
 
       <div className="flex flex-col small:flex-row small:items-start">
+        {!started && !!initialHits?.length && (
+          <>
+            <div aria-hidden className="h-[60px] shrink-0 small:h-auto small:w-[260px] small:me-6" />
+            <div className="w-full min-w-0">
+              <div aria-hidden className="h-12 mb-5 bg-white border border-laly-line rounded-btn" />
+              <HitGrid items={initialHits} currencyCode={currencyCode} />
+            </div>
+          </>
+        )}
         <InstantSearch
           indexName={PRODUCT_INDEX_NAME}
           searchClient={client as unknown as SearchClient}
@@ -80,6 +96,7 @@ const StoreTemplate = ({
             <StoreHits
               hitsPerPage={PRODUCT_LIMIT}
               currencyCode={currencyCode}
+              initialHits={initialHits}
             />
           </div>
         </InstantSearch>

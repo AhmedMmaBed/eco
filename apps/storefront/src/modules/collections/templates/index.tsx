@@ -1,3 +1,5 @@
+import { getLocale } from "@i18n/server"
+import { collectionTitle } from "@lib/util/category-name"
 import { Suspense } from "react"
 
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
@@ -7,7 +9,7 @@ import PaginatedProducts from "@modules/store/templates/paginated-products"
 import { HttpTypes } from "@medusajs/types"
 import { OptionValueIds } from "@lib/util/product-option-filters"
 
-export default function CollectionTemplate({
+export default async function CollectionTemplate({
   sortBy,
   collection,
   page,
@@ -23,12 +25,14 @@ export default function CollectionTemplate({
   const pageNumber = page ? parseInt(page) : 1
   const sort = sortBy || "created_at"
 
+  const locale = await getLocale()
+
   return (
     <div className="flex flex-col small:flex-row small:items-start py-6 content-container">
       <RefinementList sortBy={sort} hideOptionsPicker />
       <div className="w-full min-w-0">
         <h1 className="mb-6 text-xl small:text-[28px] font-extrabold leading-tight text-laly-ink">
-          {collection.title}
+          {collectionTitle(collection, locale)}
         </h1>
         <Suspense
           fallback={

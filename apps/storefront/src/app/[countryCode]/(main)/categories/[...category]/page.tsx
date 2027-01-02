@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { getCatalogFilters } from "@lib/data/catalog"
 import { getCategoryByHandle } from "@lib/data/categories"
+import { firstHits } from "@lib/data/listing"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { getLocale, getT, languageAlternates } from "@i18n/server"
@@ -12,6 +13,7 @@ import CategoryTemplate from "@modules/categories/templates"
 
 type Props = {
   params: Promise<{ category: string[]; countryCode: string }>
+  searchParams: Promise<Record<string, unknown>>
 }
 
 // Whether the category or any sub-category holds a published product.
@@ -66,9 +68,10 @@ export default async function CategoryPage(props: Props) {
   // The store API leaves products out of nested categories, so ask per
   // sub-category whether it (or one of its own) has products to show.
   const children = productCategory.category_children ?? []
-  const [{ attributes }, filled] = await Promise.all([
+  const [{ attributes }, filled, initialHits] = await Promise.all([
     getCatalogFilters(productCategory.id),
     Promise.all(children.map((c) => hasProducts(categoryTreeIds(c), params.countryCode))),
+    firstHits(await props.searchParams, { category_ids: { $in: categoryTreeIds(productCategory) } }),
   ])
   const childrenWithProducts = children.filter((_, i) => filled[i]).map((c) => c.id)
 
@@ -79,6 +82,7 @@ export default async function CategoryPage(props: Props) {
       currencyCode={region.currency_code}
       attributes={attributes}
       childrenWithProducts={childrenWithProducts}
+      initialHits={initialHits}
     />
   )
 }

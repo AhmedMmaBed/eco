@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { listCategories } from "@lib/data/categories"
+import { firstHits } from "@lib/data/listing"
 import { getRegion } from "@lib/data/regions"
 import { getLocale, getT } from "@i18n/server"
 import { categoryName } from "@lib/util/category-name"
@@ -20,12 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function StorePage(props: {
   params: Promise<{ countryCode: string }>
+  searchParams: Promise<Record<string, unknown>>
 }) {
   const { countryCode } = await props.params
-  const [region, categories, t] = await Promise.all([
+  const [region, categories, t, initialHits] = await Promise.all([
     getRegion(countryCode),
     listCategories().catch(() => []),
     getT(),
+    firstHits(await props.searchParams),
   ])
   const locale = await getLocale()
 
@@ -67,5 +70,5 @@ export default async function StorePage(props: {
     </>
   )
 
-  return <StoreTemplate currencyCode={region.currency_code} header={header} />
+  return <StoreTemplate currencyCode={region.currency_code} header={header} initialHits={initialHits} />
 }

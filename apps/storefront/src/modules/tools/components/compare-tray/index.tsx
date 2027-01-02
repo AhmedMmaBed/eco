@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import { useParams, usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
@@ -49,7 +49,7 @@ export default function CompareTray() {
           return (
             <li key={id} className="relative shrink-0">
               <span className="relative block w-11 h-11 small:w-12 small:h-12 rounded-[10px] bg-laly-bg border border-laly-line overflow-hidden">
-                {p?.thumbnail && <Image src={p.thumbnail} alt={p.title} fill sizes="48px" className="object-contain p-1" />}
+                {p?.thumbnail && <ProductImage src={p.thumbnail} alt={p.title} fill sizes="48px" className="object-contain p-1" />}
               </span>
               <button
                 type="button"

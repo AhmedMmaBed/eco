@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import ProductImage from "@modules/common/components/product-image"
 import { useParams } from "next/navigation"
 import { Fragment, useEffect, useState } from "react"
 
@@ -101,7 +101,7 @@ export default function CompareView() {
                   <div className="flex flex-col gap-2">
                     <LocalizedClientLink href={`/products/${p.handle}`} className="relative block aspect-square max-w-[140px] w-full rounded-[12px] bg-laly-bg overflow-hidden">
                       {p.thumbnail ? (
-                        <Image src={p.thumbnail} alt="" fill sizes="160px" className="object-contain p-2" />
+                        <ProductImage src={p.thumbnail} alt="" fill sizes="160px" className="object-contain p-2" />
                       ) : (
                         <span className="absolute inset-0 flex items-center justify-center"><PlaceholderImage size={20} /></span>
                       )}
